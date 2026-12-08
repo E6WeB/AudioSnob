@@ -1,4 +1,4 @@
-# AudioSnob v1.0.7
+# AudioSnob v1.0.8
 
 *Your Music. Your Standards. Your Attitude.* — A modern, lightweight Windows desktop music player built with **Tauri 2**, **Rust**, **Rodio**, **Lofty**, and **Vite**.
 
@@ -65,5 +65,5 @@ npm run tauri:build
 ```
 
 Build outputs:
-- Executable: `src-tauri/target/release/temporary-music-player.exe`
-- Windows Installer: `src-tauri/target/release/bundle/nsis/AudioSnob_1.0.7_x64-setup.exe`
+- Executable: `src-tauri/target/release/audiosnob.exe`
+- Windows Installer: `src-tauri/target/release/bundle/nsis/AudioSnob_1.0.8_x64-setup.exe`

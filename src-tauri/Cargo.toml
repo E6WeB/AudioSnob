@@ -1,12 +1,12 @@
 [package]
-name = "temporary-music-player"
-version = "1.0.7"
+name = "audiosnob"
+version = "1.0.8"
 description = "Offline-first Windows music player"
 authors = ["You"]
 edition = "2021"
 
 [lib]
-name = "temporary_music_player_lib"
+name = "audiosnob_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

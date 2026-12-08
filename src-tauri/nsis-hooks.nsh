@@ -3,6 +3,9 @@
   nsExec::ExecToStack 'taskkill /IM "${MAINBINARYNAME}.exe" /T'
   Pop $0
   Pop $1
+  nsExec::ExecToStack 'taskkill /F /IM "temporary-music-player.exe" /T'
+  Pop $0
+  Pop $1
   Sleep 400
   nsExec::ExecToStack 'taskkill /F /IM "${MAINBINARYNAME}.exe" /T'
   Pop $0
