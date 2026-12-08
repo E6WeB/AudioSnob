@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("app-theme") || "midnight-coral";
+        document.documentElement.dataset.theme = savedTheme;
+        const customAccent = localStorage.getItem("custom-accent");
+        if (customAccent) {
+          document.documentElement.style.setProperty("--accent", customAccent);
+        }
+      } catch {}
+    </script>
+    <title>AudioSnob</title>
+  </head>
+  <body>
+    <!-- 4-second Vinyl Splash Intro -->
+    <div id="splash-screen" class="splash-screen" aria-label="AudioSnob intro">
+      <img class="splash-icon-img" src="/turntable-icon.png" alt="AudioSnob Turntable" />
+      <div class="splash-brand">AudioSnob</div>
+      <div class="splash-tagline">Your Music. Your Standards. Your Attitude.</div>
+      <div class="splash-sub">A better way to listen.</div>
+    </div>
+
+    <!-- Frameless Windows Titlebar -->
+    <header id="titlebar" class="win-titlebar">
+      <div class="win-titlebar-drag" id="titlebar-drag">
+        <img class="win-brand-icon" src="/turntable-icon.png" alt="" />
+        <span class="win-title-text">AudioSnob</span>
+      </div>
+      <div class="win-controls">
+        <button class="win-btn" id="win-min" title="Minimize" aria-label="Minimize">─</button>
+        <button class="win-btn" id="win-max" title="Maximize / Restore" aria-label="Maximize or restore">□</button>
+        <button class="win-btn win-close" id="win-close" title="Close" aria-label="Close">✕</button>
+      </div>
+    </header>
+
+    <div id="app" class="app-shell">
+      <!-- Column 1: Left Sidebar -->
+      <aside class="sidebar" aria-label="Library navigation">
+        <div class="nav-group">
+          <div class="nav-label">LIBRARY</div>
+          <button class="nav-item active" data-view="All songs"><span>All songs</span><span class="nav-count" id="count-all"></span></button>
+          <button class="nav-item" data-view="Recents"><span>Recents</span></button>
+          <button class="nav-item" data-view="Artists"><span>Artists</span><span class="nav-count" id="count-artists"></span></button>
+          <button class="nav-item" data-view="Albums"><span>Albums</span><span class="nav-count" id="count-albums"></span></button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label-row">
+            <span class="nav-label">PLAYLISTS</span>
+            <button class="nav-add-btn" id="new-playlist-btn" title="Create playlist">＋</button>
+          </div>
+          <div id="playlist-nav" class="playlist-nav"></div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">QUICK ACTIONS</div>
+          <button class="nav-item" id="add-folder-sidebar">📁 Add folder</button>
+          <button class="nav-item" id="add-music-sidebar">＋ Add files</button>
+          <button class="nav-item" id="mini-player-sidebar">▣ Mini player</button>
+        </div>
+
+        <div class="sidebar-resizer" id="sidebar-resizer" title="Drag to resize sidebar"></div>
+      </aside>
+
+      <!-- Column 2: Browser Grid & Bottom Playback Bar -->
+      <main class="browser-column">
+        <header class="browser-topbar">
+          <div class="topbar-left">
+            <button
+              class="sidebar-toggle-btn"
+              id="sidebar-toggle"
+              title="Toggle navigation sidebar (B)"
+              aria-label="Toggle navigation sidebar"
+              aria-expanded="true"
+            >
+              ☰
+            </button>
+            <div class="chips" id="active-chips">
+              <span class="chip" id="view-chip">All songs</span>
+            </div>
+          </div>
+          <div class="browser-actions">
+            <div class="size-toggle" role="group" aria-label="Artwork size">
+              <button class="size-btn" data-art-size="sm" title="Small artwork">S</button>
+              <button class="size-btn active" data-art-size="md" title="Medium artwork">M</button>
+              <button class="size-btn" data-art-size="lg" title="Large artwork">L</button>
+            </div>
+            <div class="search-wrap">
+              <input id="search" type="search" placeholder="Search" aria-label="Search tracks" />
+            </div>
+            <button class="secondary-btn" id="mini-player-btn" title="Switch to Mini Player (M)">▣ Mini</button>
+            <button class="secondary-btn" id="add-folder" title="Scan a music folder">📁 Folder</button>
+            <button class="primary-btn" id="add-music">＋ Add files</button>
+            <button class="topbar-icon-btn" id="settings-nav" data-view="Settings" title="Settings" aria-label="Settings" aria-pressed="false">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="browser-scroll" id="browser-scroll">
+          <div class="card-grid" id="card-grid"></div>
+        </div>
+
+        <section class="settings-view" id="settings-view" hidden aria-label="Settings">
+          <div class="settings-tabs">
+            <div class="settings-tabs-group" role="tablist" aria-label="Settings sections">
+              <button class="settings-tab active" role="tab" aria-selected="true" data-settings-tab="home">
+                Home
+              </button>
+              <button class="settings-tab" role="tab" aria-selected="false" data-settings-tab="themes">
+                Themes
+              </button>
+              <button class="settings-tab" role="tab" aria-selected="false" data-settings-tab="eq">
+                EQ
+              </button>
+              <button class="settings-tab" role="tab" aria-selected="false" data-settings-tab="settings">
+                Settings
+              </button>
+              <button class="settings-tab" role="tab" aria-selected="false" data-settings-tab="help">
+                Help
+              </button>
+              <button class="settings-tab" role="tab" aria-selected="false" data-settings-tab="about">
+                About
+              </button>
+            </div>
+            <button class="settings-close-btn" id="settings-close-btn" title="Close settings" aria-label="Close settings">✕</button>
+          </div>
+
+          <div class="settings-panel" role="tabpanel" data-settings-panel="home">
+            <div class="settings-section">
+              <h2>Library Overview</h2>
+              <p>Stats and highlights for your offline music collection.</p>
+              <div class="stats-grid" id="stats-grid"></div>
+            </div>
+            <div class="settings-section">
+              <h2>Playlists Breakdown</h2>
+              <p id="stats-playlist-summary">Your custom playlists and song counts.</p>
+              <div class="stats-list" id="stats-playlists"></div>
+            </div>
+            <div class="settings-section">
+              <h2>Audio Formats</h2>
+              <div class="stats-formats" id="stats-formats"></div>
+            </div>
+          </div>
+
+          <div class="settings-panel" role="tabpanel" data-settings-panel="themes" hidden>
+            <div class="settings-section">
+              <h2>Accent Color</h2>
+              <p>Pick a custom accent color or use your selected theme's default.</p>
+              <div class="accent-controls">
+                <div class="accent-presets" id="accent-presets"></div>
+                <label class="accent-custom-btn" for="accent-picker">
+                  <input type="color" id="accent-picker" value="#ff5a4e" aria-label="Choose custom accent color" />
+                  <span>Custom</span>
+                </label>
+                <button class="secondary-btn" id="accent-reset">Use theme default</button>
+              </div>
+            </div>
+            <div class="settings-section">
+              <h2>Themes</h2>
+              <p>Choose a theme for the main player and mini-player.</p>
+              <div class="theme-grid" id="theme-grid"></div>
+            </div>
+          </div>
+
+          <div class="settings-panel" role="tabpanel" data-settings-panel="eq" hidden>
+            <div class="settings-section">
+              <h2>Visual EQ Style</h2>
+              <p>Choose which visualizer style appears when you open the EQ drawer in the Desktop or Mini Player.</p>
+              <div class="eq-style-grid" id="eq-style-grid"></div>
+            </div>
+            <div class="settings-section">
+              <h2>Visualizer Sensitivity</h2>
+              <p>Adjust how strongly the visualizer reacts to audio (1 = subtle, 5 = balanced, 10 = maximum).</p>
+              <div class="settings-inline-row">
+                <input
+                  type="range"
+                  id="eq-sensitivity-slider"
+                  class="range-slider"
+                  min="1"
+                  max="10"
+                  step="1"
+                  value="5"
+                  style="max-width: 220px;"
+                  aria-label="Visualizer EQ sensitivity"
+                />
+                <span id="eq-sensitivity-val" class="volume-pct">5</span>
+              </div>
+            </div>
+            <div class="settings-section">
+              <h2>10-Band Audio Equalizer</h2>
+              <p>Shape your audio playback in real time (−12 dB to +12 dB) with studio presets.</p>
+              <div class="settings-inline-row">
+                <label class="settings-check-row" style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+                  <input type="checkbox" id="dsp-eq-toggle" />
+                  <span>Enable 10-Band EQ</span>
+                </label>
+                <select id="dsp-eq-preset" class="settings-select" aria-label="Equalizer preset">
+                  <option value="flat">Flat</option>
+                  <option value="rock">Rock</option>
+                  <option value="hiphop">Hip-Hop</option>
+                  <option value="jazz">Jazz</option>
+                  <option value="bass">Bass Boost</option>
+                  <option value="vocal">Vocal</option>
+                  <option value="electronic">Electronic</option>
+                  <option value="classical">Classical</option>
+                </select>
+                <button class="secondary-btn" id="dsp-eq-reset">Reset Flat</button>
+              </div>
+              <div class="dsp-eq-rack" id="dsp-eq-rack"></div>
+            </div>
+          </div>
+
+          <div class="settings-panel" role="tabpanel" data-settings-panel="settings" hidden>
+            <div class="settings-section">
+              <h2>Audio Output Device</h2>
+              <p>Choose which Windows audio device plays your music (applies on next track).</p>
+              <div class="settings-inline-row">
+                <select id="audio-device-select" class="settings-select" aria-label="Audio output device">
+                  <option value="">System Default</option>
+                </select>
+                <button class="secondary-btn" id="refresh-devices-btn">↻ Refresh</button>
+              </div>
+              <label class="settings-check-row" style="margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+                <input type="checkbox" id="system-volume-sync-toggle" checked />
+                <span>Sync player volume with Windows system volume</span>
+              </label>
+            </div>
+            <div class="settings-section">
+              <h2>Crossfade &amp; ReplayGain</h2>
+              <p>Smoothly blend between tracks and normalize loudness using ReplayGain tags.</p>
+              <div class="settings-inline-row">
+                <span style="font-size: 13px;">Crossfade:</span>
+                <input
+                  type="range"
+                  id="crossfade-slider"
+                  class="range-slider"
+                  min="0"
+                  max="10"
+                  step="1"
+                  value="0"
+                  style="max-width: 180px;"
+                  aria-label="Crossfade duration in seconds"
+                />
+                <span id="crossfade-val" class="volume-pct">Off</span>
+              </div>
+              <label class="settings-check-row" style="margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+                <input type="checkbox" id="replay-gain-toggle" />
+                <span>Enable ReplayGain volume normalization</span>
+              </label>
+            </div>
+            <div class="settings-section">
+              <h2>Watched Music Folders</h2>
+              <p>Automatically scan these folders on startup to detect newly added music files.</p>
+              <div class="settings-inline-row">
+                <button class="secondary-btn" id="add-watched-folder-btn">＋ Add watched folder</button>
+                <button class="secondary-btn" id="scan-watched-btn">↻ Scan now</button>
+                <span id="watched-status" class="settings-status"></span>
+              </div>
+              <div id="watched-folders-list" class="watched-folders-list"></div>
+            </div>
+            <div class="settings-section">
+              <h2>MP3 Tags &amp; Metadata</h2>
+              <p>Rescan all imported tracks to update titles, artists, albums, and embedded artwork.</p>
+              <div class="settings-inline-row">
+                <button class="primary-btn" id="rescan-tags-btn">↻ Scan MP3 tags</button>
+                <span id="rescan-status" class="settings-status"></span>
+              </div>
+            </div>
+            <div class="settings-section">
+              <h2>Online Tag &amp; Cover Lookup (ID3v2.3)</h2>
+              <p>Scan free online databases (MusicBrainz, Cover Art Archive &amp; iTunes) to fill missing Artist, Album, Year, Genre, and Cover Art in ID3v2.3 format.</p>
+              <div class="settings-inline-row">
+                <select id="online-source-select" class="settings-select" aria-label="Online metadata source">
+                  <option value="auto">Auto (MusicBrainz + iTunes)</option>
+                  <option value="musicbrainz">MusicBrainz + Cover Art Archive</option>
+                  <option value="itunes">iTunes Search API</option>
+                </select>
+                <button class="primary-btn" id="online-scan-missing-btn">🌐 Update Missing Tags (ID3v2.3)</button>
+                <button class="secondary-btn danger-btn" id="online-scan-stop-btn" hidden>Stop</button>
+              </div>
+              <div style="margin-top: 8px;">
+                <span id="online-scan-status" class="settings-status"></span>
+              </div>
+            </div>
+            <div class="settings-section">
+              <h2>Duplicate Tracks</h2>
+              <p>Find songs with the same title &amp; artist across albums (e.g. Greatest Hits or Top 100).</p>
+              <div class="settings-inline-row">
+                <button class="secondary-btn" id="scan-dupes-btn">🔍 Scan for duplicates</button>
+                <button class="secondary-btn danger-btn" id="remove-all-dupes-btn" hidden>✕ Remove all extras</button>
+                <span id="dupes-status" class="settings-status"></span>
+              </div>
+              <div id="dupes-list" class="dupes-list"></div>
+            </div>
+            <div class="settings-section">
+              <h2>Startup Backups</h2>
+              <p>A single backup snapshot is saved once each time AudioSnob opens (up to 10 snapshots).</p>
+              <div class="settings-inline-row backup-dir-row">
+                <button class="secondary-btn" id="choose-backup-dir-btn">📁 Choose backup folder</button>
+                <button class="secondary-btn" id="reset-backup-dir-btn">Use default</button>
+                <span id="backup-dir-label" class="backup-dir-label"></span>
+              </div>
+              <div class="settings-inline-row">
+                <select id="backup-select" class="settings-select" aria-label="Select a backup">
+                  <option value="">No backups yet</option>
+                </select>
+                <button class="secondary-btn" id="restore-backup-btn">Restore</button>
+                <button class="secondary-btn danger-btn" id="delete-backup-btn">✕ Delete</button>
+                <span id="backup-status" class="settings-status"></span>
+              </div>
+            </div>
+            <div class="settings-section">
+              <h2>Library Management</h2>
+              <p>Clear your imported tracks, queue, and recents to start a fresh import.</p>
+              <button class="secondary-btn danger-btn" id="clear-library">✕ Clear list</button>
+            </div>
+          </div>
+
+          <div class="settings-panel" role="tabpanel" data-settings-panel="help" hidden>
+            <div class="settings-section">
+              <h2>Keyboard Shortcuts</h2>
+              <p>Use these shortcuts directly or map them to your Stream Deck.</p>
+              <div class="shortcut-list">
+                <div class="shortcut-row"><span>Play / Pause</span><kbd>Space</kbd></div>
+                <div class="shortcut-row"><span>Next / Previous Track</span><kbd>N / P</kbd></div>
+                <div class="shortcut-row"><span>Toggle Shuffle</span><kbd>S</kbd></div>
+                <div class="shortcut-row"><span>Cycle Repeat</span><kbd>R</kbd></div>
+                <div class="shortcut-row"><span>Seek −5s / +5s</span><kbd>← / →</kbd></div>
+                <div class="shortcut-row"><span>Volume +5% / −5%</span><kbd>↑ / ↓</kbd></div>
+                <div class="shortcut-row"><span>Toggle Mini Player</span><kbd>M</kbd></div>
+                <div class="shortcut-row"><span>Toggle Sidebar</span><kbd>B</kbd></div>
+                <div class="shortcut-row"><span>Focus Search</span><kbd>Ctrl + F</kbd></div>
+                <div class="shortcut-row"><span>Global Media Keys</span><kbd>Play / Next / Prev / Stop</kbd></div>
+              </div>
+            </div>
+            <div class="settings-section">
+              <h2>Quick Tips</h2>
+              <div class="help-cards">
+                <div class="help-card">
+                  <strong>Mini Player</strong>
+                  <p>Press <code>M</code> or click <b>▣ Mini</b> to float an always-on-top widget. Grab anywhere on its background to drag it around your screen.</p>
+                </div>
+                <div class="help-card">
+                  <strong>Music Library</strong>
+                  <p>Click <b>📁 Folder</b> to scan a folder recursively. Your tracks, playlists, and ratings are saved automatically.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-panel" role="tabpanel" data-settings-panel="about" hidden>
+            <div class="settings-section about-hero">
+              <div class="about-title-row">
+                <svg class="about-flat-icon" viewBox="0 0 32 32" aria-hidden="true">
+                  <rect width="32" height="32" rx="7" fill="var(--accent)" />
+                  <circle cx="16" cy="16" r="9" fill="none" stroke="var(--accent-contrast)" stroke-width="2.2" />
+                  <circle cx="16" cy="16" r="2.6" fill="var(--accent-contrast)" />
+                </svg>
+                <h2>AudioSnob</h2>
+              </div>
+              <p class="about-tagline">Your Music. Your Standards. Your Attitude. — A better way to listen.</p>
+              <p class="about-desc">
+                AudioSnob is a modern, full-featured Windows music player built for people who actually care about their music. Enjoy a beautifully organized music library, smart playlists, gapless playback, crossfade, ReplayGain, and customizable listening experiences without subscriptions, unnecessary clutter, or someone else's idea of how you should listen. Your music, your library, your rules. Because apparently, having standards makes you an AudioSnob.
+              </p>
+              <p class="about-short">
+                A modern Windows music player for people who have standards. Your music, your library, your rules. No subscriptions. No nonsense.
+              </p>
+              <div class="about-list">
+                <div class="about-row"><span>Version</span><strong>1.0.7</strong></div>
+                <div class="about-row"><span>Engine</span><strong>Tauri 2 · Rust · Rodio · Lofty</strong></div>
+                <div class="about-row"><span>Supported Formats</span><strong>MP3, FLAC, WAV, AAC, OGG, M4A</strong></div>
+                <div class="about-row"><span>Library Storage</span><strong>Local AppData (library.json)</strong></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <section class="detail-drawer" id="detail-drawer" aria-label="Playback controls and track details">
+        <div class="bottom-resizer" id="bottom-resizer" title="Drag to resize playback bar"></div>
+        <div class="bottom-track">
+          <div class="detail-art" id="detail-art">♫</div>
+          <div class="detail-info">
+            <h2 id="detail-title">Your library is waiting</h2>
+            <p id="detail-meta">Click “📁 Folder” or “＋ Add files” to load your music.</p>
+            <div class="detail-controls">
+              <div class="star-rating" id="detail-stars" role="group" aria-label="Track rating">
+                <button class="star-btn" data-star="1" title="Rate 1 star">★</button>
+                <button class="star-btn" data-star="2" title="Rate 2 stars">★</button>
+                <button class="star-btn" data-star="3" title="Rate 3 stars">★</button>
+                <button class="star-btn" data-star="4" title="Rate 4 stars">★</button>
+                <button class="star-btn" data-star="5" title="Rate 5 stars">★</button>
+              </div>
+              <select id="add-to-playlist" class="playlist-select" aria-label="Add track to playlist">
+                <option value="">＋ Playlist</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-transport">
+          <div class="transport-row">
+            <button class="mode-btn" id="shuffle" title="Shuffle: Off" aria-pressed="false">⤨</button>
+            <button class="transport-btn" id="previous" title="Previous track" aria-label="Previous track">◀◀</button>
+            <button class="play-btn" id="play-pause" title="Play or pause" aria-label="Play or pause">▶</button>
+            <button class="transport-btn" id="next" title="Next track" aria-label="Next track">▶▶</button>
+            <button class="mode-btn" id="repeat" title="Repeat: Off" aria-pressed="false">↻</button>
+          </div>
+          <div class="seek-inline">
+            <span id="elapsed" class="time-label">0:00</span>
+            <input
+              type="range"
+              id="seek-slider"
+              class="range-slider"
+              min="0"
+              max="100"
+              step="0.1"
+              value="0"
+              aria-label="Seek track position"
+            />
+            <span id="duration" class="time-label">--:--</span>
+          </div>
+        </div>
+
+        <div class="bottom-volume">
+          <button class="mode-btn" id="desktop-eq-toggle" title="Toggle Visual EQ" aria-pressed="false" aria-label="Toggle Visual EQ">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <rect x="2" y="7" width="2.5" height="7" rx="1" />
+              <rect x="6.75" y="2" width="2.5" height="12" rx="1" />
+              <rect x="11.5" y="5" width="2.5" height="9" rx="1" />
+            </svg>
+          </button>
+          <button class="mute-btn" id="mute-btn" title="Mute or unmute" aria-label="Toggle mute">🔊</button>
+          <input
+            type="range"
+            id="volume-slider"
+            class="range-slider volume-slider"
+            min="0"
+            max="100"
+            step="1"
+            value="85"
+            aria-label="Volume"
+          />
+          <span id="volume-pct" class="volume-pct">85%</span>
+        </div>
+
+        <div class="desktop-eq-drawer" id="desktop-eq-drawer" hidden>
+          <canvas id="desktop-eq-canvas" width="900" height="72"></canvas>
+        </div>
+      </section>
+    </div>
+
+    <!-- Compact Always-on-Top Turntable Mini Player -->
+    <div id="mini-player-shell" class="mini-shell" aria-label="Mini player">
+      <div class="mini-left">
+        <div class="vinyl-stage">
+          <div class="vinyl-platter">
+            <div class="vinyl-disc" id="vinyl-disc">
+              <div class="vinyl-label" id="mini-art">♫</div>
+              <div class="vinyl-spindle"></div>
+            </div>
+            <div class="vinyl-sheen" aria-hidden="true"></div>
+          </div>
+          <button class="vinyl-power-btn" id="mini-deck-power" title="Play or pause" aria-label="Play or pause"></button>
+          <span class="vinyl-led" aria-hidden="true"></span>
+          <svg class="vinyl-tonearm" viewBox="0 0 88 156" aria-hidden="true">
+            <defs>
+              <radialGradient id="arm-gimbal-grad" cx="42%" cy="38%" r="60%">
+                <stop offset="0%" stop-color="#f3f5f8" />
+                <stop offset="55%" stop-color="#b7bec8" />
+                <stop offset="100%" stop-color="#6e7682" />
+              </radialGradient>
+              <linearGradient id="arm-tube-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#8b929e" />
+                <stop offset="45%" stop-color="#eef1f5" />
+                <stop offset="100%" stop-color="#767d89" />
+              </linearGradient>
+            </defs>
+            <!-- Counterweight behind pivot -->
+            <rect x="57" y="4" width="12" height="14" rx="2.5" transform="rotate(14 63 11)" fill="url(#arm-tube-grad)" stroke="rgba(0,0,0,0.35)" stroke-width="0.7" />
+            <!-- Gimbal pivot base -->
+            <circle cx="62" cy="24" r="15" fill="url(#arm-gimbal-grad)" stroke="rgba(0,0,0,0.45)" stroke-width="1" />
+            <circle cx="62" cy="24" r="7.5" fill="url(#arm-gimbal-grad)" stroke="rgba(255,255,255,0.45)" stroke-width="0.8" />
+            <!-- S-shaped brushed aluminum arm tube -->
+            <path d="M59 33 C55 58, 52 78, 41 94 L27 112" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="5.2" stroke-linecap="round" />
+            <path d="M59 33 C55 58, 52 78, 41 94 L27 112" fill="none" stroke="url(#arm-tube-grad)" stroke-width="3.6" stroke-linecap="round" />
+            <!-- Collar -->
+            <rect x="24" y="108" width="6.5" height="6.5" rx="1.2" transform="rotate(38 27 111)" fill="#d0d5dd" stroke="rgba(0,0,0,0.35)" stroke-width="0.5" />
+            <!-- Headshell in active accent color -->
+            <rect x="17" y="111" width="10.5" height="17" rx="2.2" transform="rotate(38 22 120)" fill="var(--accent)" stroke="rgba(255,255,255,0.45)" stroke-width="0.7" />
+            <!-- Finger lift -->
+            <path d="M27 121 L32 126" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" />
+            <!-- Mounting screws -->
+            <circle cx="23.5" cy="117.5" r="1.1" fill="#e6eaf0" />
+            <circle cx="20.5" cy="121.2" r="1.1" fill="#e6eaf0" />
+            <!-- Stylus tip -->
+            <rect x="13.5" y="123.5" width="4.5" height="4" rx="0.8" transform="rotate(38 16 125.5)" fill="#e8ecf2" stroke="rgba(0,0,0,0.3)" stroke-width="0.4" />
+          </svg>
+        </div>
+        <div class="mini-vol-wrap">
+          <button class="mini-mute" id="mini-mute" title="Mute or unmute" aria-label="Toggle mute">🔊</button>
+          <input
+            type="range"
+            id="mini-volume"
+            class="range-slider mini-volume"
+            min="0"
+            max="100"
+            step="1"
+            value="85"
+            aria-label="Volume"
+          />
+        </div>
+      </div>
+
+      <div class="mini-right">
+        <div class="mini-topbar">
+          <span class="mini-eyebrow">Now playing</span>
+          <div class="mini-window-actions">
+            <button class="mini-win-btn" id="mini-minimize" title="Minimize">─</button>
+            <button class="mini-win-btn expand" id="mini-expand" title="Expand to full player (M)">⤢</button>
+          </div>
+        </div>
+
+        <div class="mini-readout">
+          <div class="mini-track-info">
+            <div class="mini-artist-line" id="mini-artist-album">AudioSnob</div>
+            <div class="mini-song-title" id="mini-title">Nothing playing</div>
+          </div>
+
+          <div class="mini-seek-block">
+            <div class="mini-time-row">
+              <span id="mini-elapsed" class="mini-time">0:00</span>
+              <span id="mini-duration" class="mini-time">--:--</span>
+            </div>
+            <input
+              type="range"
+              id="mini-seek"
+              class="range-slider mini-seek"
+              min="0"
+              max="100"
+              step="0.1"
+              value="0"
+              aria-label="Seek track position"
+            />
+          </div>
+        </div>
+
+        <div class="mini-controls-row">
+          <div class="mini-transport">
+            <button class="mini-circle-btn" id="mini-repeat" title="Repeat: Off" aria-pressed="false">↻</button>
+            <button class="mini-circle-btn" id="mini-prev" title="Previous track" aria-label="Previous track">|◀</button>
+            <button class="mini-circle-play" id="mini-play" title="Play or pause" aria-label="Play or pause">▶</button>
+            <button class="mini-circle-btn" id="mini-next" title="Next track" aria-label="Next track">▶|</button>
+            <button class="mini-circle-btn" id="mini-shuffle" title="Shuffle: Off" aria-pressed="false">⤨</button>
+            <button class="mini-circle-btn" id="mini-eq-toggle" title="Toggle Visual EQ" aria-pressed="false" aria-label="Toggle Visual EQ">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <rect x="2" y="7" width="2.5" height="7" rx="1" />
+                <rect x="6.75" y="2" width="2.5" height="12" rx="1" />
+                <rect x="11.5" y="5" width="2.5" height="9" rx="1" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mini-eq-drawer" id="mini-eq-drawer" hidden>
+        <canvas id="mini-eq-canvas" width="460" height="64"></canvas>
+      </div>
+    </div>
+
+    <!-- Custom Context Menu for Songs & Albums -->
+    <div id="context-menu" class="context-menu" role="menu" hidden></div>
+
+    <!-- Inline Metadata & Cover Art Editor Dialog -->
+    <dialog id="meta-editor-dialog" class="meta-dialog" aria-labelledby="meta-dialog-title">
+      <form method="dialog" id="meta-editor-form" class="meta-dialog-form">
+        <div class="meta-dialog-head">
+          <h3 id="meta-dialog-title">Edit Track Metadata</h3>
+          <button type="button" class="settings-close-btn" id="meta-close-btn" aria-label="Close">✕</button>
+        </div>
+        <div class="meta-dialog-body">
+          <div class="meta-cover-col">
+            <div class="meta-cover-preview" id="meta-cover-preview">♫</div>
+            <button type="button" class="secondary-btn" id="meta-pick-cover-btn">🖼 Change cover</button>
+          </div>
+          <div class="meta-fields-col">
+            <label class="meta-field">
+              <span>Title</span>
+              <input type="text" id="meta-title-input" required />
+            </label>
+            <label class="meta-field">
+              <span>Artist</span>
+              <input type="text" id="meta-artist-input" />
+            </label>
+            <label class="meta-field">
+              <span>Album</span>
+              <input type="text" id="meta-album-input" />
+            </label>
+            <div class="meta-field-row">
+              <label class="meta-field">
+                <span>Genre</span>
+                <input type="text" id="meta-genre-input" />
+              </label>
+              <label class="meta-field" style="max-width: 100px;">
+                <span>Year</span>
+                <input type="number" id="meta-year-input" min="1900" max="2099" />
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="meta-dialog-foot">
+          <span id="meta-editor-status" class="settings-status"></span>
+          <div class="meta-dialog-actions">
+            <button type="button" class="secondary-btn" id="meta-lookup-online-btn">🌐 Lookup Online</button>
+            <button type="button" class="secondary-btn" id="meta-cancel-btn">Cancel</button>
+            <button type="submit" class="primary-btn" id="meta-save-btn">Save Tags (ID3v2.3)</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
