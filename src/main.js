@@ -114,7 +114,7 @@ let bottomBarHeight = (() => {
 let eqStyle = (() => {
   try {
     const s = localStorage.getItem("eq-style") || "analyzer";
-    if (s === "dots") return "particles";
+    if (s === "dots" || s === "particles") return "analyzer";
     if (s === "radial") return "verticaleq";
     if (s === "blocks") return "analyzer";
     if (s === "ribbon") return "waterfall";
@@ -1033,6 +1033,11 @@ const EQ_STYLES = [
     desc: "True 2-channel Left & Right frequency bars side by side.",
   },
   {
+    id: "stereohoriz",
+    name: "Stereo Horizontal",
+    desc: "Horizontal Left & Right frequency bars expanding outward from the center.",
+  },
+  {
     id: "oscilloscope",
     name: "Oscilloscope",
     desc: "Live PCM audio waveform trace reacting directly to the signal.",
@@ -1041,11 +1046,6 @@ const EQ_STYLES = [
     id: "mirror",
     name: "Mirrored Bars",
     desc: "Symmetrical frequency bars pulsing outward from the center line.",
-  },
-  {
-    id: "particles",
-    name: "Floating Dots",
-    desc: "Pure floating equalizer dots with trailing peak-hold dots.",
   },
   {
     id: "wavefill",
@@ -1091,12 +1091,12 @@ function renderEqStyles() {
       previewSvg = `<svg width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none"><g fill="var(--accent)"><rect x="4" y="18" width="10" height="4"/><rect x="4" y="12" width="10" height="4"/><rect x="20" y="18" width="10" height="4"/><rect x="20" y="12" width="10" height="4"/><rect x="20" y="6" width="10" height="4"/><rect x="36" y="18" width="10" height="4"/><rect x="36" y="12" width="10" height="4"/><rect x="36" y="6" width="10" height="4"/><rect x="36" y="0" width="10" height="4"/><rect x="52" y="18" width="10" height="4"/><rect x="52" y="12" width="10" height="4"/><rect x="68" y="18" width="10" height="4"/><rect x="68" y="12" width="10" height="4"/><rect x="68" y="6" width="10" height="4"/><rect x="84" y="18" width="10" height="4"/><rect x="84" y="12" width="10" height="4"/><rect x="100" y="18" width="10" height="4"/><rect x="100" y="12" width="10" height="4"/><rect x="100" y="6" width="10" height="4"/></g></svg>`;
     } else if (style.id === "stereo") {
       previewSvg = `<svg width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none"><g fill="var(--accent)"><rect x="6" y="8" width="7" height="16" rx="2"/><rect x="17" y="4" width="7" height="20" rx="2"/><rect x="28" y="10" width="7" height="14" rx="2"/><rect x="39" y="6" width="7" height="18" rx="2"/><line x1="60" y1="2" x2="60" y2="22" stroke="var(--text-muted)" stroke-width="1"/><rect x="74" y="6" width="7" height="18" rx="2"/><rect x="85" y="10" width="7" height="14" rx="2"/><rect x="96" y="4" width="7" height="20" rx="2"/><rect x="107" y="8" width="7" height="16" rx="2"/></g></svg>`;
+    } else if (style.id === "stereohoriz") {
+      previewSvg = `<svg width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none"><line x1="60" y1="2" x2="60" y2="22" stroke="var(--text-muted)" stroke-width="1"/><g fill="var(--accent)"><rect x="26" y="3" width="30" height="3.2" rx="1.5"/><rect x="14" y="8.5" width="42" height="3.2" rx="1.5"/><rect x="34" y="14" width="22" height="3.2" rx="1.5"/><rect x="20" y="19.5" width="36" height="3.2" rx="1.5"/><rect x="64" y="3" width="34" height="3.2" rx="1.5"/><rect x="64" y="8.5" width="46" height="3.2" rx="1.5"/><rect x="64" y="14" width="24" height="3.2" rx="1.5"/><rect x="64" y="19.5" width="38" height="3.2" rx="1.5"/></g></svg>`;
     } else if (style.id === "oscilloscope") {
       previewSvg = `<svg width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none"><path d="M0 12 Q10 2 20 12 T40 12 T60 12 T80 12 T100 12 T120 12" fill="none" stroke="var(--accent)" stroke-width="2.2"/></svg>`;
     } else if (style.id === "mirror") {
       previewSvg = `<svg width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none"><g fill="var(--accent)"><rect x="10" y="6" width="8" height="12" rx="2"/><rect x="26" y="2" width="8" height="20" rx="2"/><rect x="42" y="7" width="8" height="10" rx="2"/><rect x="58" y="1" width="8" height="22" rx="2"/><rect x="74" y="5" width="8" height="14" rx="2"/><rect x="90" y="3" width="8" height="18" rx="2"/><rect x="106" y="8" width="8" height="8" rx="2"/></g></svg>`;
-    } else if (style.id === "particles") {
-      previewSvg = `<svg width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none"><g fill="var(--accent)"><circle cx="12" cy="14" r="3"/><circle cx="28" cy="8" r="3"/><circle cx="44" cy="12" r="3"/><circle cx="60" cy="5" r="3"/><circle cx="76" cy="11" r="3"/><circle cx="92" cy="7" r="3"/><circle cx="108" cy="15" r="3"/></g></svg>`;
     } else if (style.id === "wavefill") {
       previewSvg = `<svg width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none"><path d="M0 12 Q15 2 30 12 T60 12 T90 12 T120 12 Q90 22 60 12 T0 12 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/></svg>`;
     } else if (style.id === "vu") {
@@ -1829,6 +1829,58 @@ function renderEqOnCanvas(canvas, accent, textColor) {
       ctx.roundRect(rx, h - rh, barW, rh, 3);
       ctx.fill();
     }
+  } else if (eqStyle === "stereohoriz") {
+    // True 2-Channel Left / Right Horizontal Dual Visualizer expanding from center
+    const chCount = eqLeftBars.length;
+    const midX = w / 2;
+    const padY = 4;
+    const gap = 1.5;
+    const barH = Math.max(2, (h - padY * 2 - gap * (chCount - 1)) / chCount);
+    const maxHalfW = midX - 10;
+
+    const leftGrad = ctx.createLinearGradient(midX, 0, 0, 0);
+    leftGrad.addColorStop(0, pal.low);
+    leftGrad.addColorStop(0.4, pal.mid);
+    leftGrad.addColorStop(0.75, pal.high);
+    leftGrad.addColorStop(1, pal.peak);
+
+    const rightGrad = ctx.createLinearGradient(midX, 0, w, 0);
+    rightGrad.addColorStop(0, pal.low);
+    rightGrad.addColorStop(0.4, pal.mid);
+    rightGrad.addColorStop(0.75, pal.high);
+    rightGrad.addColorStop(1, pal.peak);
+
+    ctx.strokeStyle = pal.mid;
+    ctx.globalAlpha = 0.25;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(midX, 4);
+    ctx.lineTo(midX, h - 4);
+    ctx.stroke();
+
+    ctx.font = "bold 9px Segoe UI, sans-serif";
+    ctx.fillStyle = pal.high;
+    ctx.globalAlpha = 0.7;
+    ctx.fillText("L", 4, 10);
+    ctx.fillText("R", w - 11, 10);
+
+    const radius = Math.min(2, barH / 2);
+    for (let i = 0; i < chCount; i++) {
+      const y = padY + i * (barH + gap);
+
+      const lw = Math.max(4, eqLeftBars[i] * maxHalfW);
+      ctx.fillStyle = leftGrad;
+      ctx.globalAlpha = 0.92;
+      ctx.beginPath();
+      ctx.roundRect(midX - 6 - lw, y, lw, barH, radius);
+      ctx.fill();
+
+      const rw = Math.max(4, eqRightBars[i] * maxHalfW);
+      ctx.fillStyle = rightGrad;
+      ctx.beginPath();
+      ctx.roundRect(midX + 6, y, rw, barH, radius);
+      ctx.fill();
+    }
   } else if (eqStyle === "oscilloscope") {
     ctx.strokeStyle = pal.mid;
     ctx.globalAlpha = 0.16;
@@ -1860,27 +1912,6 @@ function renderEqOnCanvas(canvas, accent, textColor) {
       ctx.globalAlpha = 0.9;
       ctx.beginPath();
       ctx.roundRect(x, cy - halfH, barW, halfH * 2, 3);
-      ctx.fill();
-    }
-  } else if (eqStyle === "particles") {
-    const gap = 5;
-    const barW = (w - gap * (count - 1)) / count;
-    const r = Math.min(5, barW * 0.44);
-    for (let i = 0; i < count; i++) {
-      const x = i * (barW + gap) + barW / 2;
-      const y = h - Math.max(r + 2, eqBars[i] * (h - 10));
-      const py = h - Math.max(r + 2, eqPeaks[i] * (h - 10));
-
-      ctx.fillStyle = pal.mid;
-      ctx.globalAlpha = 0.96;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = pal.high;
-      ctx.globalAlpha = 0.72;
-      ctx.beginPath();
-      ctx.arc(x, py, Math.max(1.8, r * 0.5), 0, Math.PI * 2);
       ctx.fill();
     }
   } else if (eqStyle === "wavefill") {
@@ -2036,8 +2067,8 @@ function renderEqOnCanvas(canvas, accent, textColor) {
     drawHorizon(eqLeftBars, pal.mid, 0.92, false);
     drawHorizon(eqRightBars, pal.high, 0.85, true);
   } else {
-    ctx.strokeStyle = accent;
-    ctx.globalAlpha = 0.12;
+    ctx.strokeStyle = textColor || pal.mid;
+    ctx.globalAlpha = 0.1;
     ctx.lineWidth = 1;
     for (let g = 1; g <= 3; g++) {
       const gy = (h / 4) * g;
@@ -2047,21 +2078,57 @@ function renderEqOnCanvas(canvas, accent, textColor) {
       ctx.stroke();
     }
 
+    // Parse accent hue so the remaining bars avoid it and span a rich multi-color spectrum
+    let baseHue = 0;
+    const hexMatch = /^#?([0-9a-f]{6})$/i.exec(accent.trim());
+    if (hexMatch) {
+      const num = parseInt(hexMatch[1], 16);
+      const r = ((num >> 16) & 255) / 255;
+      const g = ((num >> 8) & 255) / 255;
+      const b = (num & 255) / 255;
+      const mx = Math.max(r, g, b);
+      const mn = Math.min(r, g, b);
+      if (mx !== mn) {
+        const d = mx - mn;
+        if (mx === r) baseHue = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+        else if (mx === g) baseHue = ((b - r) / d + 2) * 60;
+        else baseHue = ((r - g) / d + 4) * 60;
+      }
+    }
+
     const gap = 5;
     const barW = (w - gap * (count - 1)) / count;
     for (let i = 0; i < count; i++) {
       const barH = Math.max(4, eqBars[i] * (h - 8));
       const x = i * (barW + gap);
       const y = h - barH;
-      ctx.fillStyle = vertGrad;
+
+      let barFill;
+      let peakFill;
+      if (i < 2) {
+        // Limit accent color to at most 2 bars
+        barFill = accent;
+        peakFill = accent;
+      } else {
+        const t = (i - 2) / Math.max(1, count - 3);
+        const hue = Math.round((baseHue + 45 + t * 270) % 360);
+        const topHue = (hue + 14) % 360;
+        const barGrad = ctx.createLinearGradient(0, h, 0, y);
+        barGrad.addColorStop(0, `hsl(${hue}, 84%, 52%)`);
+        barGrad.addColorStop(1, `hsl(${topHue}, 92%, 66%)`);
+        barFill = barGrad;
+        peakFill = `hsl(${topHue}, 94%, 75%)`;
+      }
+
+      ctx.fillStyle = barFill;
       ctx.globalAlpha = 0.92;
       ctx.beginPath();
       ctx.roundRect(x, y, barW, barH, 3);
       ctx.fill();
 
       const peakY = Math.max(2, h - eqPeaks[i] * (h - 8) - 3);
-      ctx.fillStyle = pal.high;
-      ctx.globalAlpha = 0.78;
+      ctx.fillStyle = peakFill;
+      ctx.globalAlpha = 0.85;
       ctx.fillRect(x, peakY, barW, 2);
     }
   }
