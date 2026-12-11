@@ -643,16 +643,20 @@ body.sidebar-collapsed .sidebar {
 .theme-label-light {
   display: none;
 }
+
 :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-label-dark {
   display: none;
 }
+
 :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-label-light {
   display: inline;
 }
+
 @media (prefers-color-scheme: light) {
   :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .theme-label-dark {
     display: none;
   }
+
   :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .theme-label-light {
     display: inline;
   }
@@ -671,9 +675,7 @@ body.sidebar-collapsed .sidebar {
   --attr-min: 0;
   --attr-max: 100;
   --control-value: 0;
-  --slider-progress: calc(
-    (var(--control-value) - var(--attr-min)) / max(var(--attr-max) - var(--attr-min), 0.0001) * 100%
-  );
+  --slider-progress: calc((var(--control-value) - var(--attr-min)) / max(var(--attr-max) - var(--attr-min), 0.0001) * 100%);
 
   appearance: none;
   inline-size: 100%;
@@ -688,11 +690,9 @@ body.sidebar-collapsed .sidebar {
 .range-slider::-webkit-slider-runnable-track {
   block-size: var(--slider-track-size);
   border-radius: var(--slider-track-radius);
-  background: linear-gradient(
-    var(--slider-direction),
-    var(--slider-fill-color) var(--slider-progress),
-    var(--slider-track-color) var(--slider-progress)
-  );
+  background: linear-gradient(var(--slider-direction),
+      var(--slider-fill-color) var(--slider-progress),
+      var(--slider-track-color) var(--slider-progress));
 }
 
 .range-slider::-webkit-slider-thumb {
@@ -1862,16 +1862,19 @@ body.sidebar-collapsed .sidebar {
 
 /* Legacy WebKit scrollbar fallback */
 @supports not (scrollbar-color: auto) {
+
   .sidebar,
   .queue-list,
   .browser-scroll {
     scrollbar-width: auto;
   }
+
   .sidebar::-webkit-scrollbar,
   .queue-list::-webkit-scrollbar,
   .browser-scroll::-webkit-scrollbar {
     width: 8px;
   }
+
   .sidebar::-webkit-scrollbar-thumb,
   .queue-list::-webkit-scrollbar-thumb,
   .browser-scroll::-webkit-scrollbar-thumb {
@@ -1884,9 +1887,11 @@ body.sidebar-collapsed .sidebar {
   .app-shell {
     grid-template-columns: 170px 1fr;
   }
+
   body.sidebar-collapsed .app-shell {
     grid-template-columns: 0px 1fr;
   }
+
   .search-wrap input {
     width: 150px;
   }
@@ -1911,12 +1916,10 @@ body.mini-mode .mini-shell {
   height: 100vh;
   width: 100vw;
   padding: 14px 16px;
-  background: linear-gradient(
-    165deg,
-    color-mix(in oklab, var(--bg-now) 92%, white 8%) 0%,
-    var(--bg-now) 58%,
-    color-mix(in oklab, var(--bg-sidebar) 88%, black 12%) 100%
-  );
+  background: linear-gradient(165deg,
+      color-mix(in oklab, var(--bg-now) 92%, white 8%) 0%,
+      var(--bg-now) 58%,
+      color-mix(in oklab, var(--bg-sidebar) 88%, black 12%) 100%);
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
@@ -1970,6 +1973,7 @@ body.mini-mode .mini-shell:active {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -1980,13 +1984,11 @@ body.mini-mode .mini-shell:active {
   width: 132px;
   height: 132px;
   border-radius: 50%;
-  background: repeating-radial-gradient(
-    circle at center,
-    #111216 0px,
-    #111216 1.5px,
-    #23252c 2.4px,
-    #14151a 3.2px
-  );
+  background: repeating-radial-gradient(circle at center,
+      #111216 0px,
+      #111216 1.5px,
+      #23252c 2.4px,
+      #14151a 3.2px);
   border: 1.5px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
   display: grid;
@@ -2004,15 +2006,13 @@ body.is-playing .vinyl-disc {
   inset: 3px;
   border-radius: 50%;
   pointer-events: none;
-  background: conic-gradient(
-    from 210deg,
-    rgba(255, 255, 255, 0.11) 0deg,
-    rgba(255, 255, 255, 0) 48deg,
-    rgba(255, 255, 255, 0) 170deg,
-    rgba(255, 255, 255, 0.08) 215deg,
-    rgba(255, 255, 255, 0) 270deg,
-    rgba(255, 255, 255, 0.11) 360deg
-  );
+  background: conic-gradient(from 210deg,
+      rgba(255, 255, 255, 0.11) 0deg,
+      rgba(255, 255, 255, 0) 48deg,
+      rgba(255, 255, 255, 0) 170deg,
+      rgba(255, 255, 255, 0.08) 215deg,
+      rgba(255, 255, 255, 0) 270deg,
+      rgba(255, 255, 255, 0.11) 360deg);
 }
 
 .vinyl-label {
@@ -2227,11 +2227,9 @@ body.changing-track .vinyl-tonearm {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--bg-elevated) 90%, white 10%),
-    var(--bg-elevated)
-  );
+  background: linear-gradient(180deg,
+      color-mix(in oklab, var(--bg-elevated) 90%, white 10%),
+      var(--bg-elevated));
   border: 1px solid var(--border-subtle);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.1),
@@ -2642,13 +2640,26 @@ select:focus-visible {
   pointer-events: none;
 }
 
-.splash-icon-img {
-  width: 210px;
-  height: 210px;
-  object-fit: contain;
+.splash-turntable {
+  position: relative;
+  width: 224px;
+  height: 224px;
+  display: grid;
+  place-items: center;
   margin-bottom: 8px;
-  filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.45));
   animation: splash-icon-enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.splash-sheen {
+  position: absolute;
+  width: 208px;
+  height: 208px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0) 42%,
+      rgba(255, 255, 255, 0.06) 100%);
 }
 
 @keyframes splash-icon-enter {
@@ -2656,6 +2667,7 @@ select:focus-visible {
     opacity: 0;
     transform: scale(0.9);
   }
+
   to {
     opacity: 1;
     transform: scale(1);
@@ -2667,13 +2679,11 @@ select:focus-visible {
   width: 208px;
   height: 208px;
   border-radius: 50%;
-  background: repeating-radial-gradient(
-    circle at center,
-    #141518 0px,
-    #141518 2px,
-    #26282e 3px,
-    #17181c 4px
-  );
+  background: repeating-radial-gradient(circle at center,
+      #141518 0px,
+      #141518 2px,
+      #26282e 3px,
+      #17181c 4px);
   border: 5px solid rgba(255, 255, 255, 0.85);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
   display: grid;
@@ -2706,12 +2716,15 @@ select:focus-visible {
   0% {
     transform: rotate(-22deg);
   }
+
   20% {
-    transform: rotate(6deg);
+    transform: rotate(2deg);
   }
+
   85% {
-    transform: rotate(12deg);
+    transform: rotate(10deg);
   }
+
   100% {
     transform: rotate(-18deg);
   }
@@ -2719,13 +2732,14 @@ select:focus-visible {
 
 .splash-tonearm {
   position: absolute;
-  top: 6px;
-  right: -12px;
-  width: 72px;
-  height: 158px;
-  transform-origin: 38px 14px;
+  top: -4px;
+  right: -18px;
+  width: 88px;
+  height: 156px;
+  transform-origin: 70.45% 15.38%;
   animation: splash-arm-drop 4s ease-in-out forwards;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
 }
 
 .splash-brand {
@@ -2841,6 +2855,7 @@ select:focus-visible {
     opacity: 0;
     transform: translateY(-8px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);

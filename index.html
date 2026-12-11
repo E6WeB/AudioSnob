@@ -18,7 +18,38 @@
   <body>
     <!-- 4-second Vinyl Splash Intro -->
     <div id="splash-screen" class="splash-screen" aria-label="AudioSnob intro">
-      <img class="splash-icon-img" src="/turntable-icon.png" alt="AudioSnob Turntable" />
+      <div class="splash-turntable">
+        <div class="splash-disc">
+          <div class="splash-label">♫</div>
+          <div class="splash-spindle"></div>
+        </div>
+        <div class="splash-sheen" aria-hidden="true"></div>
+        <svg class="splash-tonearm" viewBox="0 0 88 156" aria-hidden="true">
+          <defs>
+            <radialGradient id="splash-gimbal-grad" cx="42%" cy="38%" r="60%">
+              <stop offset="0%" stop-color="#f3f5f8" />
+              <stop offset="55%" stop-color="#b7bec8" />
+              <stop offset="100%" stop-color="#6e7682" />
+            </radialGradient>
+            <linearGradient id="splash-arm-tube-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#8b929e" />
+              <stop offset="45%" stop-color="#eef1f5" />
+              <stop offset="100%" stop-color="#767d89" />
+            </linearGradient>
+          </defs>
+          <rect x="57" y="4" width="12" height="14" rx="2.5" transform="rotate(14 63 11)" fill="url(#splash-arm-tube-grad)" stroke="rgba(0,0,0,0.35)" stroke-width="0.7" />
+          <circle cx="62" cy="24" r="15" fill="url(#splash-gimbal-grad)" stroke="rgba(0,0,0,0.45)" stroke-width="1" />
+          <circle cx="62" cy="24" r="7.5" fill="url(#splash-gimbal-grad)" stroke="rgba(255,255,255,0.45)" stroke-width="0.8" />
+          <path d="M59 33 C55 58, 52 78, 41 94 L27 112" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="5.2" stroke-linecap="round" />
+          <path d="M59 33 C55 58, 52 78, 41 94 L27 112" fill="none" stroke="url(#splash-arm-tube-grad)" stroke-width="3.6" stroke-linecap="round" />
+          <rect x="24" y="108" width="6.5" height="6.5" rx="1.2" transform="rotate(38 27 111)" fill="#d0d5dd" stroke="rgba(0,0,0,0.35)" stroke-width="0.5" />
+          <rect x="17" y="111" width="10.5" height="17" rx="2.2" transform="rotate(38 22 120)" fill="var(--accent)" stroke="rgba(255,255,255,0.45)" stroke-width="0.7" />
+          <path d="M27 121 L32 126" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" />
+          <circle cx="23.5" cy="117.5" r="1.1" fill="#e6eaf0" />
+          <circle cx="20.5" cy="121.2" r="1.1" fill="#e6eaf0" />
+          <rect x="13.5" y="123.5" width="4.5" height="4" rx="0.8" transform="rotate(38 16 125.5)" fill="#e8ecf2" stroke="rgba(0,0,0,0.3)" stroke-width="0.4" />
+        </svg>
+      </div>
       <div class="splash-brand">AudioSnob</div>
       <div class="splash-tagline">Your Music. Your Standards. Your Attitude.</div>
       <div class="splash-sub">A better way to listen.</div>
@@ -378,7 +409,7 @@
                 A modern Windows music player for people who have standards. Your music, your library, your rules. No subscriptions. No nonsense.
               </p>
               <div class="about-list">
-                <div class="about-row"><span>Version</span><strong>1.0.10</strong></div>
+                <div class="about-row"><span>Version</span><strong>1.0.11</strong></div>
                 <div class="about-row"><span>Engine</span><strong>Tauri 2 · Rust · Rodio · Lofty</strong></div>
                 <div class="about-row"><span>Supported Formats</span><strong>MP3, FLAC, WAV, AAC, OGG, M4A</strong></div>
                 <div class="about-row"><span>Library Storage</span><strong>Local AppData (library.json)</strong></div>
