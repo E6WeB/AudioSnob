@@ -45,6 +45,14 @@ const ACCENT_PRESETS = [
   { name: "Ultraviolet", hex: "#8b5cf6", hex2: "#ec4899", gradient: "linear-gradient(135deg, #8b5cf6, #ec4899)" },
   { name: "Arctic Frost", hex: "#38bdf8", hex2: "#818cf8", gradient: "linear-gradient(135deg, #38bdf8, #818cf8)" },
   { name: "Graphite Steel", hex: "#4a4a4a", hex2: "#8a8a8a", gradient: "linear-gradient(135deg, #4a4a4a, #8a8a8a)" },
+  { name: "Neon Prism", hex: "#ff3b5c", hex2: "#00d2ff", gradient: "linear-gradient(90deg, #ff3b5c, #f59e0b, #00d2ff)" },
+  { name: "Synthwave Dusk", hex: "#ff2e97", hex2: "#ff9966", gradient: "linear-gradient(45deg, #7b4dff, #ff2e97, #ff9966)" },
+  { name: "Emerald Pulse", hex: "#10b981", hex2: "#3b82f6", gradient: "linear-gradient(160deg, #10b981, #06b6d4, #3b82f6)" },
+  { name: "Golden Hour", hex: "#fbbf24", hex2: "#f43f5e", gradient: "linear-gradient(45deg, #fbbf24, #fb923c, #f43f5e)" },
+  { name: "Deep Nebula", hex: "#6366f1", hex2: "#d946ef", gradient: "radial-gradient(circle at 30% 30%, #d946ef, #6366f1 65%, #1e1b4b)" },
+  { name: "Tropical Wave", hex: "#14b8a6", hex2: "#a3e635", gradient: "linear-gradient(120deg, #14b8a6, #22c55e, #a3e635)" },
+  { name: "Velvet Rose", hex: "#f43f5e", hex2: "#a855f7", gradient: "radial-gradient(circle at 70% 25%, #fb7185, #e11d48 50%, #7e22ce)" },
+  { name: "Chrome Horizon", hex: "#94a3b8", hex2: "#38bdf8", gradient: "linear-gradient(180deg, #e2e8f0, #64748b, #38bdf8)" },
 ];
 
 let currentTheme = (() => {
@@ -115,7 +123,7 @@ let eqStyle = (() => {
   try {
     const s = localStorage.getItem("eq-style") || "analyzer";
     if (s === "dots" || s === "particles") return "analyzer";
-    if (s === "radial") return "verticaleq";
+    if (s === "radial" || s === "verticaleq" || s === "spikes") return "analyzer";
     if (s === "blocks") return "analyzer";
     if (s === "ribbon") return "waterfall";
     return s;
@@ -886,9 +894,12 @@ function applyAccent(valOrNull) {
 
 function renderAccentPresets() {
   const wrap = $("accent-presets");
-  if (!wrap) return;
-  wrap.innerHTML = "";
+  const gradWrap = $("accent-gradients");
+  if (wrap) wrap.innerHTML = "";
+  if (gradWrap) gradWrap.innerHTML = "";
   ACCENT_PRESETS.forEach((preset) => {
+    const target = preset.gradient ? gradWrap : wrap;
+    if (!target) return;
     const val = preset.gradient || preset.hex;
     const btn = document.createElement("button");
     btn.className = `accent-swatch-btn ${customAccent === val ? "active" : ""}`;
@@ -896,7 +907,7 @@ function renderAccentPresets() {
     btn.title = preset.gradient ? `${preset.name} (Gradient)` : preset.name;
     btn.setAttribute("aria-label", `Accent color ${preset.name}`);
     btn.addEventListener("click", () => applyAccent(val));
-    wrap.appendChild(btn);
+    target.appendChild(btn);
   });
 }
 
@@ -1038,6 +1049,11 @@ const EQ_STYLES = [
     desc: "Horizontal Left & Right frequency bars expanding outward from the center.",
   },
   {
+    id: "stereohorizin",
+    name: "Stereo Horizontal Inward",
+    desc: "Horizontal Left & Right frequency bars flowing inward from the edges.",
+  },
+  {
     id: "oscilloscope",
     name: "Oscilloscope",
     desc: "Live PCM audio waveform trace reacting directly to the signal.",
@@ -1058,14 +1074,24 @@ const EQ_STYLES = [
     desc: "Classic horizontal Left and Right segmented LED level meters.",
   },
   {
-    id: "verticaleq",
-    name: "Vertical EQ",
-    desc: "Studio vertical EQ fader rails with dB scale ticks and glowing caps.",
+    id: "segmented",
+    name: "Segmented Bars",
+    desc: "Crisp sliced LED-style vertical frequency bars with glowing top caps.",
   },
   {
-    id: "spikes",
-    name: "Sonic Spikes",
-    desc: "Crisp high-density comb needle spectrum with glowing peak tips.",
+    id: "floatingbars",
+    name: "Floating Bars",
+    desc: "Hovering frequency bars with trailing peak-hold caps.",
+  },
+  {
+    id: "dualbars",
+    name: "Stereo Paired Bars",
+    desc: "Interleaved Left and Right vertical bars paired across every band.",
+  },
+  {
+    id: "capsule",
+    name: "Capsule Bars",
+    desc: "Smooth pill-shaped capsule frequency bars with glowing highlights.",
   },
   {
     id: "waterfall",
@@ -1093,6 +1119,8 @@ function renderEqStyles() {
       previewSvg = `<svg width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none"><g fill="var(--accent)"><rect x="6" y="8" width="7" height="16" rx="2"/><rect x="17" y="4" width="7" height="20" rx="2"/><rect x="28" y="10" width="7" height="14" rx="2"/><rect x="39" y="6" width="7" height="18" rx="2"/><line x1="60" y1="2" x2="60" y2="22" stroke="var(--text-muted)" stroke-width="1"/><rect x="74" y="6" width="7" height="18" rx="2"/><rect x="85" y="10" width="7" height="14" rx="2"/><rect x="96" y="4" width="7" height="20" rx="2"/><rect x="107" y="8" width="7" height="16" rx="2"/></g></svg>`;
     } else if (style.id === "stereohoriz") {
       previewSvg = `<svg width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none"><line x1="60" y1="2" x2="60" y2="22" stroke="var(--text-muted)" stroke-width="1"/><g fill="var(--accent)"><rect x="26" y="3" width="30" height="3.2" rx="1.5"/><rect x="14" y="8.5" width="42" height="3.2" rx="1.5"/><rect x="34" y="14" width="22" height="3.2" rx="1.5"/><rect x="20" y="19.5" width="36" height="3.2" rx="1.5"/><rect x="64" y="3" width="34" height="3.2" rx="1.5"/><rect x="64" y="8.5" width="46" height="3.2" rx="1.5"/><rect x="64" y="14" width="24" height="3.2" rx="1.5"/><rect x="64" y="19.5" width="38" height="3.2" rx="1.5"/></g></svg>`;
+    } else if (style.id === "stereohorizin") {
+      previewSvg = `<svg width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none"><line x1="60" y1="2" x2="60" y2="22" stroke="var(--text-muted)" stroke-width="1"/><g fill="var(--accent)"><rect x="4" y="3" width="32" height="3.2" rx="1.5"/><rect x="4" y="8.5" width="44" height="3.2" rx="1.5"/><rect x="4" y="14" width="24" height="3.2" rx="1.5"/><rect x="4" y="19.5" width="38" height="3.2" rx="1.5"/><rect x="82" y="3" width="34" height="3.2" rx="1.5"/><rect x="70" y="8.5" width="46" height="3.2" rx="1.5"/><rect x="92" y="14" width="24" height="3.2" rx="1.5"/><rect x="78" y="19.5" width="38" height="3.2" rx="1.5"/></g></svg>`;
     } else if (style.id === "oscilloscope") {
       previewSvg = `<svg width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none"><path d="M0 12 Q10 2 20 12 T40 12 T60 12 T80 12 T100 12 T120 12" fill="none" stroke="var(--accent)" stroke-width="2.2"/></svg>`;
     } else if (style.id === "mirror") {
@@ -1101,10 +1129,14 @@ function renderEqStyles() {
       previewSvg = `<svg width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none"><path d="M0 12 Q15 2 30 12 T60 12 T90 12 T120 12 Q90 22 60 12 T0 12 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/></svg>`;
     } else if (style.id === "vu") {
       previewSvg = `<svg width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none"><g fill="var(--accent)"><rect x="4" y="4" width="14" height="6" rx="1.5"/><rect x="21" y="4" width="14" height="6" rx="1.5"/><rect x="38" y="4" width="14" height="6" rx="1.5"/><rect x="55" y="4" width="14" height="6" rx="1.5"/><rect x="72" y="4" width="14" height="6" rx="1.5" opacity="0.3"/><rect x="4" y="14" width="14" height="6" rx="1.5"/><rect x="21" y="14" width="14" height="6" rx="1.5"/><rect x="38" y="14" width="14" height="6" rx="1.5"/><rect x="55" y="14" width="14" height="6" rx="1.5" opacity="0.3"/></g></svg>`;
-    } else if (style.id === "verticaleq") {
-      previewSvg = `<svg width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none"><g stroke="var(--text-muted)" stroke-width="1.5"><line x1="12" y1="2" x2="12" y2="22"/><line x1="32" y1="2" x2="32" y2="22"/><line x1="52" y1="2" x2="52" y2="22"/><line x1="72" y1="2" x2="72" y2="22"/><line x1="92" y1="2" x2="92" y2="22"/><line x1="112" y1="2" x2="112" y2="22"/></g><g fill="var(--accent)"><rect x="7" y="12" width="10" height="4" rx="1.5"/><rect x="27" y="6" width="10" height="4" rx="1.5"/><rect x="47" y="15" width="10" height="4" rx="1.5"/><rect x="67" y="4" width="10" height="4" rx="1.5"/><rect x="87" y="10" width="10" height="4" rx="1.5"/><rect x="107" y="8" width="10" height="4" rx="1.5"/></g></svg>`;
-    } else if (style.id === "spikes") {
-      previewSvg = `<svg width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none"><g stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><line x1="8" y1="22" x2="8" y2="10"/><line x1="18" y1="22" x2="18" y2="6"/><line x1="28" y1="22" x2="28" y2="14"/><line x1="38" y1="22" x2="38" y2="4"/><line x1="48" y1="22" x2="48" y2="11"/><line x1="58" y1="22" x2="58" y2="7"/><line x1="68" y1="22" x2="68" y2="16"/><line x1="78" y1="22" x2="78" y2="5"/><line x1="88" y1="22" x2="88" y2="12"/><line x1="98" y1="22" x2="98" y2="8"/><line x1="108" y1="22" x2="108" y2="15"/></g></svg>`;
+    } else if (style.id === "segmented") {
+      previewSvg = `<svg width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none"><g fill="var(--accent)"><rect x="6" y="18" width="10" height="4" rx="1"/><rect x="6" y="12" width="10" height="4" rx="1"/><rect x="22" y="18" width="10" height="4" rx="1"/><rect x="22" y="12" width="10" height="4" rx="1"/><rect x="22" y="6" width="10" height="4" rx="1"/><rect x="38" y="18" width="10" height="4" rx="1"/><rect x="38" y="12" width="10" height="4" rx="1"/><rect x="38" y="6" width="10" height="4" rx="1"/><rect x="38" y="0" width="10" height="4" rx="1"/><rect x="54" y="18" width="10" height="4" rx="1"/><rect x="54" y="12" width="10" height="4" rx="1"/><rect x="70" y="18" width="10" height="4" rx="1"/><rect x="70" y="12" width="10" height="4" rx="1"/><rect x="70" y="6" width="10" height="4" rx="1"/><rect x="86" y="18" width="10" height="4" rx="1"/><rect x="86" y="12" width="10" height="4" rx="1"/><rect x="102" y="18" width="10" height="4" rx="1"/><rect x="102" y="12" width="10" height="4" rx="1"/><rect x="102" y="6" width="10" height="4" rx="1"/></g></svg>`;
+    } else if (style.id === "floatingbars") {
+      previewSvg = `<svg width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none"><g fill="var(--accent)"><rect x="6" y="10" width="8" height="8" rx="2"/><rect x="6" y="6" width="8" height="2" rx="1" opacity="0.65"/><rect x="21" y="6" width="8" height="12" rx="2"/><rect x="21" y="2" width="8" height="2" rx="1" opacity="0.65"/><rect x="36" y="9" width="8" height="9" rx="2"/><rect x="36" y="5" width="8" height="2" rx="1" opacity="0.65"/><rect x="51" y="5" width="8" height="13" rx="2"/><rect x="51" y="1" width="8" height="2" rx="1" opacity="0.65"/><rect x="66" y="8" width="8" height="10" rx="2"/><rect x="66" y="4" width="8" height="2" rx="1" opacity="0.65"/><rect x="81" y="11" width="8" height="7" rx="2"/><rect x="81" y="7" width="8" height="2" rx="1" opacity="0.65"/><rect x="96" y="7" width="8" height="11" rx="2"/><rect x="96" y="3" width="8" height="2" rx="1" opacity="0.65"/></g></svg>`;
+    } else if (style.id === "dualbars") {
+      previewSvg = `<svg width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none"><g fill="var(--accent)"><rect x="6" y="10" width="5" height="14" rx="1.5"/><rect x="12" y="7" width="5" height="17" rx="1.5" opacity="0.65"/><rect x="24" y="5" width="5" height="19" rx="1.5"/><rect x="30" y="9" width="5" height="15" rx="1.5" opacity="0.65"/><rect x="42" y="8" width="5" height="16" rx="1.5"/><rect x="48" y="4" width="5" height="20" rx="1.5" opacity="0.65"/><rect x="60" y="3" width="5" height="21" rx="1.5"/><rect x="66" y="6" width="5" height="18" rx="1.5" opacity="0.65"/><rect x="78" y="7" width="5" height="17" rx="1.5"/><rect x="84" y="11" width="5" height="13" rx="1.5" opacity="0.65"/><rect x="96" y="5" width="5" height="19" rx="1.5"/><rect x="102" y="8" width="5" height="16" rx="1.5" opacity="0.65"/></g></svg>`;
+    } else if (style.id === "capsule") {
+      previewSvg = `<svg width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none"><g fill="var(--accent)"><rect x="6" y="8" width="11" height="14" rx="5.5"/><rect x="22" y="3" width="11" height="19" rx="5.5"/><rect x="38" y="7" width="11" height="15" rx="5.5"/><rect x="54" y="2" width="11" height="20" rx="5.5"/><rect x="70" y="6" width="11" height="16" rx="5.5"/><rect x="86" y="9" width="11" height="13" rx="5.5"/><rect x="102" y="4" width="11" height="18" rx="5.5"/></g></svg>`;
     } else {
       previewSvg = `<svg width="100%" height="24" viewBox="0 0 120 24" preserveAspectRatio="none"><path d="M0 14 Q30 3 60 12 T120 7 L120 24 L0 24 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><path d="M0 18 Q40 9 80 17 T120 13" fill="none" stroke="var(--accent)" stroke-width="1.4" opacity="0.65"/></svg>`;
     }
@@ -1829,8 +1861,9 @@ function renderEqOnCanvas(canvas, accent, textColor) {
       ctx.roundRect(rx, h - rh, barW, rh, 3);
       ctx.fill();
     }
-  } else if (eqStyle === "stereohoriz") {
-    // True 2-Channel Left / Right Horizontal Dual Visualizer expanding from center
+  } else if (eqStyle === "stereohoriz" || eqStyle === "stereohorizin") {
+    // True 2-Channel Left / Right Horizontal Dual Visualizer (center-out or out-to-in)
+    const inward = eqStyle === "stereohorizin";
     const chCount = eqLeftBars.length;
     const midX = w / 2;
     const padY = 4;
@@ -1838,13 +1871,17 @@ function renderEqOnCanvas(canvas, accent, textColor) {
     const barH = Math.max(2, (h - padY * 2 - gap * (chCount - 1)) / chCount);
     const maxHalfW = midX - 10;
 
-    const leftGrad = ctx.createLinearGradient(midX, 0, 0, 0);
+    const leftGrad = inward
+      ? ctx.createLinearGradient(0, 0, midX, 0)
+      : ctx.createLinearGradient(midX, 0, 0, 0);
     leftGrad.addColorStop(0, pal.low);
     leftGrad.addColorStop(0.4, pal.mid);
     leftGrad.addColorStop(0.75, pal.high);
     leftGrad.addColorStop(1, pal.peak);
 
-    const rightGrad = ctx.createLinearGradient(midX, 0, w, 0);
+    const rightGrad = inward
+      ? ctx.createLinearGradient(w, 0, midX, 0)
+      : ctx.createLinearGradient(midX, 0, w, 0);
     rightGrad.addColorStop(0, pal.low);
     rightGrad.addColorStop(0.4, pal.mid);
     rightGrad.addColorStop(0.75, pal.high);
@@ -1861,24 +1898,31 @@ function renderEqOnCanvas(canvas, accent, textColor) {
     ctx.font = "bold 9px Segoe UI, sans-serif";
     ctx.fillStyle = pal.high;
     ctx.globalAlpha = 0.7;
-    ctx.fillText("L", 4, 10);
-    ctx.fillText("R", w - 11, 10);
+    if (inward) {
+      ctx.fillText("L", midX - 14, 10);
+      ctx.fillText("R", midX + 6, 10);
+    } else {
+      ctx.fillText("L", 4, 10);
+      ctx.fillText("R", w - 11, 10);
+    }
 
     const radius = Math.min(2, barH / 2);
     for (let i = 0; i < chCount; i++) {
       const y = padY + i * (barH + gap);
 
       const lw = Math.max(4, eqLeftBars[i] * maxHalfW);
+      const lx = inward ? 4 : midX - 6 - lw;
       ctx.fillStyle = leftGrad;
       ctx.globalAlpha = 0.92;
       ctx.beginPath();
-      ctx.roundRect(midX - 6 - lw, y, lw, barH, radius);
+      ctx.roundRect(lx, y, lw, barH, radius);
       ctx.fill();
 
       const rw = Math.max(4, eqRightBars[i] * maxHalfW);
+      const rx = inward ? w - 4 - rw : midX + 6;
       ctx.fillStyle = rightGrad;
       ctx.beginPath();
-      ctx.roundRect(midX + 6, y, rw, barH, radius);
+      ctx.roundRect(rx, y, rw, barH, radius);
       ctx.fill();
     }
   } else if (eqStyle === "oscilloscope") {
@@ -1977,63 +2021,92 @@ function renderEqOnCanvas(canvas, accent, textColor) {
       ctx.roundRect(x, 12 + rowH, segW, rowH, 2);
       ctx.fill();
     }
-  } else if (eqStyle === "verticaleq") {
-    const faders = 12;
-    const slotW = w / faders;
-    const step = Math.floor(count / faders);
-    for (let i = 0; i < faders; i++) {
-      const val = eqBars[Math.min(count - 1, i * step)];
-      const cx = i * slotW + slotW / 2;
-      const topY = 6;
-      const botY = h - 6;
-      const trackH = botY - topY;
-      const knobY = botY - val * trackH;
-
-      // Vertical rail
-      ctx.strokeStyle = pal.low;
-      ctx.globalAlpha = 0.28;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(cx, topY);
-      ctx.lineTo(cx, botY);
-      ctx.stroke();
-
-      // Active fill from bottom to knob
-      ctx.strokeStyle = vertGrad;
-      ctx.globalAlpha = 0.85;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(cx, botY);
-      ctx.lineTo(cx, knobY);
-      ctx.stroke();
-
-      // Fader cap
-      const capW = Math.min(16, slotW * 0.56);
-      ctx.fillStyle = pal.high;
-      ctx.globalAlpha = 0.96;
-      ctx.beginPath();
-      ctx.roundRect(cx - capW / 2, knobY - 3, capW, 6, 2);
-      ctx.fill();
-    }
-  } else if (eqStyle === "spikes") {
-    const stepW = w / count;
+  } else if (eqStyle === "segmented") {
+    const gapX = 4;
+    const barW = (w - gapX * (count - 1)) / count;
+    const segH = 4;
+    const segGap = 2;
+    const maxSegs = Math.floor((h - 4) / (segH + segGap));
     for (let i = 0; i < count; i++) {
-      const x = i * stepW + stepW / 2;
-      const bh = Math.max(4, eqBars[i] * (h - 10));
-      const py = h - Math.max(4, eqPeaks[i] * (h - 10));
-      ctx.strokeStyle = vertGrad;
-      ctx.lineWidth = 2;
-      ctx.lineCap = "round";
+      const lit = Math.max(1, Math.round(eqBars[i] * maxSegs));
+      const x = i * (barW + gapX);
+      for (let s = 0; s < lit; s++) {
+        const y = h - 2 - (s + 1) * segH - s * segGap;
+        ctx.fillStyle = s >= maxSegs - 2 ? pal.peak : s >= Math.floor(maxSegs * 0.55) ? pal.high : pal.mid;
+        ctx.globalAlpha = 0.92;
+        ctx.beginPath();
+        ctx.roundRect(x, y, barW, segH, 1.5);
+        ctx.fill();
+      }
+      const peakY = Math.max(2, h - eqPeaks[i] * (h - 6) - 3);
+      ctx.fillStyle = pal.peak;
+      ctx.globalAlpha = 0.85;
+      ctx.fillRect(x, peakY, barW, 2);
+    }
+  } else if (eqStyle === "floatingbars") {
+    const gap = 5;
+    const barW = (w - gap * (count - 1)) / count;
+    for (let i = 0; i < count; i++) {
+      const x = i * (barW + gap);
+      const peakY = Math.max(3, h - eqPeaks[i] * (h - 10) - 2);
+      const barH = Math.max(6, eqBars[i] * (h - 14) * 0.68);
+      const y = Math.min(h - barH - 4, peakY + 4);
+
+      ctx.fillStyle = vertGrad;
       ctx.globalAlpha = 0.92;
       ctx.beginPath();
-      ctx.moveTo(x, h - 2);
-      ctx.lineTo(x, h - bh);
-      ctx.stroke();
+      ctx.roundRect(x, y, barW, barH, 3);
+      ctx.fill();
+
+      ctx.fillStyle = pal.peak;
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      ctx.roundRect(x, peakY, barW, 2.5, 1.25);
+      ctx.fill();
+    }
+  } else if (eqStyle === "dualbars") {
+    const chCount = eqLeftBars.length;
+    const groupGap = 5;
+    const innerGap = 2;
+    const groupW = (w - groupGap * (chCount - 1)) / chCount;
+    const barW = Math.max(2, (groupW - innerGap) / 2);
+    for (let i = 0; i < chCount; i++) {
+      const gx = i * (groupW + groupGap);
+      const lh = Math.max(4, eqLeftBars[i] * (h - 8));
+      const rh = Math.max(4, eqRightBars[i] * (h - 8));
+
+      ctx.fillStyle = vertGrad;
+      ctx.globalAlpha = 0.94;
+      ctx.beginPath();
+      ctx.roundRect(gx, h - lh, barW, lh, 2.5);
+      ctx.fill();
 
       ctx.fillStyle = pal.high;
-      ctx.globalAlpha = 0.95;
+      ctx.globalAlpha = 0.72;
       ctx.beginPath();
-      ctx.arc(x, py, 1.8, 0, Math.PI * 2);
+      ctx.roundRect(gx + barW + innerGap, h - rh, barW, rh, 2.5);
+      ctx.fill();
+    }
+  } else if (eqStyle === "capsule") {
+    const caps = 18;
+    const gap = 6;
+    const barW = (w - gap * (caps - 1)) / caps;
+    const radius = barW / 2;
+    for (let i = 0; i < caps; i++) {
+      const idx = Math.min(count - 1, Math.floor((i / caps) * count));
+      const barH = Math.max(barW, eqBars[idx] * (h - 6));
+      const x = i * (barW + gap);
+      const y = h - barH - 2;
+      ctx.fillStyle = vertGrad;
+      ctx.globalAlpha = 0.92;
+      ctx.beginPath();
+      ctx.roundRect(x, y, barW, barH, radius);
+      ctx.fill();
+
+      ctx.fillStyle = pal.peak;
+      ctx.globalAlpha = 0.45;
+      ctx.beginPath();
+      ctx.arc(x + radius, y + radius, Math.max(1.5, radius * 0.45), 0, Math.PI * 2);
       ctx.fill();
     }
   } else if (eqStyle === "waterfall") {

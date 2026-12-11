@@ -1727,7 +1727,19 @@ body.sidebar-collapsed .sidebar {
 .accent-presets {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+.accent-gradients-group {
+  margin-top: 14px;
+}
+
+.accent-sublabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
 }
 
 .accent-swatch-btn {
