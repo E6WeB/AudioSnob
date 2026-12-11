@@ -1969,7 +1969,7 @@ const STEREO_UX_DESIGNS = [
     desc: "Brushed champagne-gold Pioneer faceplate, amber VFD, and walnut side cheeks.",
     modelTag: "PIONEER-STYLE REFERENCE DECK",
     themeId: "champagne-gold",
-    swatches: ["#dfd7c4", "#5a351c", "#f59e0b"],
+    previewImg: "/stereo-champagne.png",
   },
   {
     id: "alpine-green",
@@ -1977,7 +1977,7 @@ const STEREO_UX_DESIGNS = [
     desc: "Matte black head-unit rack with glowing emerald-green VFD & backlit keys.",
     modelTag: "ALPINE-STYLE GRAPHIC EQ",
     themeId: "alpine-emerald",
-    swatches: ["#101314", "#050907", "#4ade80"],
+    previewImg: "/stereo-alpine.png",
   },
   {
     id: "technics-vu",
@@ -1985,7 +1985,7 @@ const STEREO_UX_DESIGNS = [
     desc: "Brushed charcoal stereo deck with warm backlit analog VU meters & cassette reels.",
     modelTag: "NEW CLASS A • DUAL VU",
     themeId: "technics-charcoal",
-    swatches: ["#2d3036", "#f4edd6", "#e5a04d"],
+    previewImg: "/stereo-technics.png",
   },
   {
     id: "walnut-studio",
@@ -1993,7 +1993,7 @@ const STEREO_UX_DESIGNS = [
     desc: "Dark gunmetal faceplate framed in walnut woodgrain with cyan VFD telemetry.",
     modelTag: "WOODGRAIN REFERENCE STUDIO",
     themeId: "walnut-studio",
-    swatches: ["#272526", "#693b1e", "#38bdf8"],
+    previewImg: "/stereo-walnut.png",
   },
 ];
 
@@ -2025,10 +2025,8 @@ function renderStereoUxDesigns() {
     const card = document.createElement("button");
     card.className = `theme-card ${design.id === stereoUxDesign ? "active" : ""}`;
     card.innerHTML = `
-      <div class="theme-swatches">
-        <span class="theme-swatch" style="background:${design.swatches[0]}"></span>
-        <span class="theme-swatch" style="background:${design.swatches[1]}"></span>
-        <span class="theme-swatch" style="background:${design.swatches[2]}"></span>
+      <div class="stereo-ux-preview">
+        <img src="${design.previewImg}" alt="${design.name}" loading="lazy" />
       </div>
       <div class="theme-name">${design.name}</div>
       <div class="eq-style-desc">${design.desc}</div>
@@ -2899,11 +2897,10 @@ function drawMiniEq() {
   if (isStereoMode) {
     const unit = document.querySelector(".stereo-unit");
     const uStyles = unit ? getComputedStyle(unit) : styles;
-    const vfdFg = uStyles.getPropertyValue("--stereo-vfd-fg").trim() || accent;
     const vfdAccent = uStyles.getPropertyValue("--stereo-vfd-accent").trim() || textColor;
     const vuInk = uStyles.getPropertyValue("--stereo-vu-ink").trim() || "#222222";
-    const vuNeedle = uStyles.getPropertyValue("--stereo-vu-needle").trim() || "#dc2626";
-    renderEqOnCanvas($("stereo-vfd-canvas"), vfdFg, vfdAccent);
+    const vuNeedle = accent || uStyles.getPropertyValue("--stereo-vu-needle").trim() || "#dc2626";
+    renderEqOnCanvas($("stereo-vfd-canvas"), accent, vfdAccent);
     const avgL = eqLeftBars.reduce((a, b) => a + b, 0) / eqLeftBars.length;
     const avgR = eqRightBars.reduce((a, b) => a + b, 0) / eqRightBars.length;
     drawAnalogVuMeter($("stereo-vu-left"), Math.min(1, avgL * 1.45), vuInk, vuNeedle);

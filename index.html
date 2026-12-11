@@ -515,7 +515,7 @@
                 A modern Windows music player for people who have standards. Your music, your library, your rules. No subscriptions. No nonsense.
               </p>
               <div class="about-list">
-                <div class="about-row"><span>Version</span><strong>1.0.16</strong></div>
+                <div class="about-row"><span>Version</span><strong>1.0.17</strong></div>
                 <div class="about-row"><span>Engine</span><strong>Tauri 2 · Rust · Rodio · Lofty</strong></div>
                 <div class="about-row"><span>Supported Formats</span><strong>MP3, FLAC, WAV, AAC, OGG, M4A</strong></div>
                 <div class="about-row"><span>Library Storage</span><strong>Local AppData (library.json)</strong></div>
@@ -621,93 +621,92 @@
     <!-- Vintage Hi-Fi Stereo Rack UX Shell -->
     <div id="stereo-player-shell" class="stereo-shell" aria-label="Stereo Rack Player">
       <div class="stereo-rack" id="stereo-rack">
-        <!-- Unit 1: Receiver & VFD Display -->
-        <section class="stereo-unit stereo-receiver">
+        <!-- Top Unit: Full-Width Spectrum Visualizer & 10-Band EQ -->
+        <section class="stereo-unit stereo-top-viz">
           <div class="stereo-unit-top">
             <div class="stereo-brand">
               <span class="stereo-power-led" aria-hidden="true"></span>
               <span class="stereo-logo-text">AudioSnob</span>
-              <span class="stereo-model-tag" id="stereo-model-tag">REFERENCE STEREO DECK</span>
+              <span class="stereo-model-tag" id="stereo-model-tag">REFERENCE STEREO SYSTEM</span>
             </div>
             <div class="stereo-unit-actions">
-              <button class="stereo-btn-sm" id="stereo-to-mini" title="Switch to Mini Player">▣ Mini</button>
-              <button class="stereo-btn-sm" id="stereo-to-desktop" title="Return to Library">⤢ Library</button>
-            </div>
-          </div>
-
-          <div class="stereo-vfd">
-            <div class="stereo-vfd-row">
-              <div class="stereo-vfd-track">
-                <div class="stereo-vfd-title" id="stereo-vfd-title">READY — SELECT A TRACK</div>
-                <div class="stereo-vfd-artist" id="stereo-vfd-artist">AUDIOSNOB HI-FI COMPONENT SYSTEM</div>
-              </div>
-              <div class="stereo-vfd-telemetry">
-                <span class="stereo-vfd-badge">STEREO</span>
-                <span id="stereo-vfd-kbps">KBPS: ---</span>
-                <span id="stereo-vfd-khz">KHZ: --.-</span>
-                <span class="stereo-vfd-time" id="stereo-vfd-time">00:00 / 00:00</span>
-              </div>
-            </div>
-            <canvas id="stereo-vfd-canvas" width="760" height="58"></canvas>
-          </div>
-
-          <div class="stereo-seek-row">
-            <input type="range" id="stereo-seek" class="stereo-seek-slider" min="0" max="100" step="0.1" value="0" aria-label="Stereo seek" />
-          </div>
-
-          <div class="stereo-controls-row">
-            <div class="stereo-transport">
-              <button class="stereo-key" id="stereo-prev" title="Previous">⏮</button>
-              <button class="stereo-key stereo-key-play" id="stereo-play" title="Play / Pause">▶</button>
-              <button class="stereo-key" id="stereo-stop" title="Stop">⏹</button>
-              <button class="stereo-key" id="stereo-next" title="Next">⏭</button>
-            </div>
-            <div class="stereo-modes">
-              <button class="stereo-key stereo-key-mode" id="stereo-shuffle" title="Shuffle">SHUFFLE</button>
-              <button class="stereo-key stereo-key-mode" id="stereo-repeat" title="Repeat">REPEAT</button>
-            </div>
-            <div class="stereo-vol-wrap">
-              <span class="stereo-vol-label">MASTER VOL</span>
-              <input type="range" id="stereo-volume" class="stereo-vol-slider" min="0" max="100" step="1" value="85" aria-label="Stereo master volume" />
-              <span class="stereo-vol-num" id="stereo-vol-val">85%</span>
-            </div>
-          </div>
-        </section>
-
-        <!-- Unit 2: Dual Analog VU Meters & Spinning Cassette Deck -->
-        <section class="stereo-unit stereo-deck-unit">
-          <div class="stereo-vu-box">
-            <div class="stereo-vu-label">LEFT CHANNEL</div>
-            <canvas id="stereo-vu-left" width="240" height="104"></canvas>
-          </div>
-
-          <div class="stereo-cassette-window">
-            <div class="stereo-cassette-shell">
-              <div class="stereo-reel" id="stereo-reel-l"><span></span><span></span><span></span></div>
-              <div class="stereo-tape-bridge">AUDIO SNOB • C-90</div>
-              <div class="stereo-reel" id="stereo-reel-r"><span></span><span></span><span></span></div>
-            </div>
-          </div>
-
-          <div class="stereo-vu-box">
-            <div class="stereo-vu-label">RIGHT CHANNEL</div>
-            <canvas id="stereo-vu-right" width="240" height="104"></canvas>
-          </div>
-        </section>
-
-        <!-- Unit 3: 10-Band Graphic Equalizer -->
-        <section class="stereo-unit stereo-eq-unit">
-          <div class="stereo-eq-header">
-            <span class="stereo-eq-title">10-BAND GRAPHIC EQUALIZER</span>
-            <div class="stereo-eq-actions">
               <label class="stereo-eq-enable">
                 <input type="checkbox" id="stereo-eq-toggle" />
                 <span>EQ ON</span>
               </label>
               <button class="stereo-btn-sm" id="stereo-eq-flat">FLAT</button>
+              <button class="stereo-btn-sm" id="stereo-to-mini" title="Switch to Mini Player">▣ Mini</button>
+              <button class="stereo-btn-sm" id="stereo-to-desktop" title="Return to Library">⤢ Library</button>
             </div>
           </div>
+
+          <div class="stereo-vfd stereo-vfd-full">
+            <canvas id="stereo-vfd-canvas" width="780" height="84"></canvas>
+          </div>
+
           <div class="stereo-eq-sliders" id="stereo-eq-rack"></div>
+        </section>
+
+        <!-- Middle Unit: Spinning Cassette Deck + Media Controls & Readout -->
+        <section class="stereo-unit stereo-mid-cassette">
+          <div class="stereo-cassette-window">
+            <div class="stereo-cassette-shell">
+              <div class="stereo-reel" id="stereo-reel-l"><span></span><span></span><span></span></div>
+              <div class="stereo-tape-bridge">AUDIOSNOB<br />C-90</div>
+              <div class="stereo-reel" id="stereo-reel-r"><span></span><span></span><span></span></div>
+            </div>
+          </div>
+
+          <div class="stereo-mid-controls">
+            <div class="stereo-vfd stereo-vfd-compact">
+              <div class="stereo-vfd-row" style="margin-bottom: 0;">
+                <div class="stereo-vfd-track">
+                  <div class="stereo-vfd-title" id="stereo-vfd-title">READY — SELECT A TRACK</div>
+                  <div class="stereo-vfd-artist" id="stereo-vfd-artist">AUDIOSNOB HI-FI COMPONENT SYSTEM</div>
+                </div>
+                <div class="stereo-vfd-telemetry">
+                  <span class="stereo-vfd-badge">STEREO</span>
+                  <span id="stereo-vfd-kbps">KBPS: ---</span>
+                  <span id="stereo-vfd-khz">KHZ: --.-</span>
+                  <span class="stereo-vfd-time" id="stereo-vfd-time">00:00 / 00:00</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="stereo-seek-row">
+              <input type="range" id="stereo-seek" class="stereo-seek-slider" min="0" max="100" step="0.1" value="0" aria-label="Stereo seek" />
+            </div>
+
+            <div class="stereo-controls-row">
+              <div class="stereo-transport">
+                <button class="stereo-key" id="stereo-prev" title="Previous">⏮</button>
+                <button class="stereo-key stereo-key-play" id="stereo-play" title="Play / Pause">▶</button>
+                <button class="stereo-key" id="stereo-stop" title="Stop">⏹</button>
+                <button class="stereo-key" id="stereo-next" title="Next">⏭</button>
+              </div>
+              <div class="stereo-modes">
+                <button class="stereo-key stereo-key-mode" id="stereo-shuffle" title="Shuffle">SHUFFLE</button>
+                <button class="stereo-key stereo-key-mode" id="stereo-repeat" title="Repeat">REPEAT</button>
+              </div>
+              <div class="stereo-vol-wrap">
+                <span class="stereo-vol-label">VOL</span>
+                <input type="range" id="stereo-volume" class="stereo-vol-slider" min="0" max="100" step="1" value="85" aria-label="Stereo master volume" />
+                <span class="stereo-vol-num" id="stereo-vol-val">85%</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Unit: Dual Analog Power Amplifier VU Meters -->
+        <section class="stereo-unit stereo-bot-vu">
+          <div class="stereo-vu-box">
+            <div class="stereo-vu-label">LEFT POWER (dB)</div>
+            <canvas id="stereo-vu-left" width="340" height="114"></canvas>
+          </div>
+          <div class="stereo-vu-box">
+            <div class="stereo-vu-label">RIGHT POWER (dB)</div>
+            <canvas id="stereo-vu-right" width="340" height="114"></canvas>
+          </div>
         </section>
       </div>
     </div>
