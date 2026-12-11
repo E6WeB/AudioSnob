@@ -165,6 +165,9 @@
               <button class="settings-tab" role="tab" aria-selected="false" data-settings-tab="themes">
                 Themes
               </button>
+              <button class="settings-tab" role="tab" aria-selected="false" data-settings-tab="stereo">
+                Stereo UX
+              </button>
               <button class="settings-tab" role="tab" aria-selected="false" data-settings-tab="eq">
                 EQ
               </button>
@@ -216,11 +219,6 @@
               </div>
             </div>
             <div class="settings-section">
-              <h2>Stereo Rack UX Designs</h2>
-              <p>Pick a vintage Hi-Fi stereo rack design. Selecting one adds a <strong>Stereo</strong> button next to the Mini Player button.</p>
-              <div class="eq-style-group-cards" id="stereo-ux-grid"></div>
-            </div>
-            <div class="settings-section">
               <h2>Themes</h2>
               <p>Choose a theme for the main player and mini-player.</p>
               <div class="theme-grid" id="theme-grid"></div>
@@ -233,6 +231,14 @@
                 <button class="secondary-btn" id="theme-pack-import">Import Pack (.json)</button>
                 <input type="file" id="theme-pack-file" accept=".json,application/json" hidden />
               </div>
+            </div>
+          </div>
+
+          <div class="settings-panel" role="tabpanel" data-settings-panel="stereo" hidden>
+            <div class="settings-section">
+              <h2>Stereo Rack UX Designs</h2>
+              <p>Pick a vintage Hi-Fi stereo rack design. Selecting one applies its matching theme, adds a <strong>Stereo</strong> button next to the Mini Player button, and switches to Stereo Rack mode.</p>
+              <div class="eq-style-group-cards" id="stereo-ux-grid"></div>
             </div>
           </div>
 
@@ -509,7 +515,7 @@
                 A modern Windows music player for people who have standards. Your music, your library, your rules. No subscriptions. No nonsense.
               </p>
               <div class="about-list">
-                <div class="about-row"><span>Version</span><strong>1.0.15</strong></div>
+                <div class="about-row"><span>Version</span><strong>1.0.16</strong></div>
                 <div class="about-row"><span>Engine</span><strong>Tauri 2 · Rust · Rodio · Lofty</strong></div>
                 <div class="about-row"><span>Supported Formats</span><strong>MP3, FLAC, WAV, AAC, OGG, M4A</strong></div>
                 <div class="about-row"><span>Library Storage</span><strong>Local AppData (library.json)</strong></div>
