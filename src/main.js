@@ -21,6 +21,10 @@ const THEMES = [
   { id: "monochrome", name: "Monochrome", swatches: ["#050505", "#121212", "#828282"] },
   { id: "monochrome-noir", name: "Monochrome Noir", swatches: ["#0a0a0a", "#171717", "#e5e5e5"] },
   { id: "monochrome-paper", name: "Monochrome Paper", swatches: ["#e4e4e4", "#f7f7f7", "#181818"] },
+  { id: "champagne-gold", name: "Champagne Gold", swatches: ["#cfc7b2", "#e7e1d0", "#d97706"] },
+  { id: "alpine-emerald", name: "Alpine Emerald", swatches: ["#0c0f10", "#161c1e", "#22c55e"] },
+  { id: "technics-charcoal", name: "Technics Charcoal", swatches: ["#16181b", "#24272c", "#e5a04d"] },
+  { id: "walnut-studio", name: "Walnut Studio", swatches: ["#191310", "#29201b", "#38bdf8"] },
 ];
 
 const ACCENT_PRESETS = [
@@ -866,6 +870,11 @@ function updateNowPlayingUI() {
     $("mini-artist-album").textContent = "AudioSnob";
     $("mini-title").textContent = emptySub;
     $("mini-play").textContent = "▶";
+    if ($("stereo-vfd-title")) $("stereo-vfd-title").textContent = "READY — SELECT A TRACK";
+    if ($("stereo-vfd-artist")) $("stereo-vfd-artist").textContent = "AUDIOSNOB HI-FI COMPONENT SYSTEM";
+    if ($("stereo-vfd-kbps")) $("stereo-vfd-kbps").textContent = "KBPS: ---";
+    if ($("stereo-vfd-khz")) $("stereo-vfd-khz").textContent = "KHZ: --.-";
+    if ($("stereo-play")) $("stereo-play").textContent = "▶";
     invoke("set_tray_tooltip", { text: "AudioSnob" }).catch(() => {});
     syncDiscordPresence(null, false);
     return;
@@ -897,6 +906,14 @@ function updateNowPlayingUI() {
   $("mini-artist-album").textContent = track.album ? `${artist} — ${track.album}` : artist;
   $("mini-title").textContent = title;
   $("mini-play").textContent = playGlyph;
+  if ($("stereo-vfd-title")) $("stereo-vfd-title").textContent = title.toUpperCase();
+  if ($("stereo-vfd-artist")) $("stereo-vfd-artist").textContent = (track.album ? `${artist} — ${track.album}` : artist).toUpperCase();
+  if ($("stereo-vfd-kbps")) $("stereo-vfd-kbps").textContent = `KBPS: ${track.bitrateKbps || "---"}`;
+  if ($("stereo-vfd-khz")) {
+    const khz = track.sampleRateHz ? (track.sampleRateHz / 1000).toFixed(1) : "--.-";
+    $("stereo-vfd-khz").textContent = `KHZ: ${khz}`;
+  }
+  if ($("stereo-play")) $("stereo-play").textContent = playGlyph;
   invoke("set_tray_tooltip", { text: `AudioSnob — ${artist} - ${title}` }).catch(() => {});
   syncDiscordPresence(track, isPlaying);
 }
@@ -907,7 +924,8 @@ function syncSeekUI(positionSecs, durationSecs) {
   const elapsedText = formatTime(positionSecs || 0);
   const durText = formatTime(durationSecs);
 
-  for (const slider of [$("seek-slider"), $("mini-seek")]) {
+  for (const slider of [$("seek-slider"), $("mini-seek"), $("stereo-seek")]) {
+    if (!slider) continue;
     if (maxVal) slider.max = maxVal;
     slider.value = posStr;
     syncSliderVars(slider);
@@ -917,6 +935,9 @@ function syncSeekUI(positionSecs, durationSecs) {
   if (durationSecs !== undefined) {
     $("duration").textContent = durText;
     $("mini-duration").textContent = durText;
+  }
+  if ($("stereo-vfd-time")) {
+    $("stereo-vfd-time").textContent = `${elapsedText} / ${$("duration").textContent || "--:--"}`;
   }
   const dur = Number($("seek-slider").max) || 0;
   const pct = dur > 0 ? Math.max(0, Math.min(1, (positionSecs || 0) / dur)) : 0;
@@ -1379,6 +1400,7 @@ function renderAll() {
   if (isSettings) {
     renderSettingsHome();
     renderAccentPresets();
+    renderStereoUxDesigns();
     renderThemes();
     renderEqStyles();
     syncEqSensitivityUI();
@@ -1847,11 +1869,13 @@ let isAdjustingVolume = false;
 function syncVolumeUI(pct, muted = false) {
   const clamped = Math.max(0, Math.min(100, Math.round(pct)));
   const displayPct = muted ? 0 : clamped;
-  for (const s of [$("volume-slider"), $("mini-volume")]) {
+  for (const s of [$("volume-slider"), $("mini-volume"), $("stereo-volume")]) {
+    if (!s) continue;
     s.value = String(displayPct);
     syncSliderVars(s);
   }
   $("volume-pct").textContent = `${displayPct}%`;
+  if ($("stereo-vol-val")) $("stereo-vol-val").textContent = `${displayPct}%`;
   const icon = displayPct === 0 ? "🔇" : displayPct < 40 ? "🔉" : "🔊";
   $("mute-btn").textContent = icon;
   $("mini-mute").textContent = icon;
@@ -1922,15 +1946,158 @@ async function setMiniMode(enabled) {
       miniEqOpen = false;
       $("mini-eq-drawer").hidden = true;
       $("mini-eq-toggle").setAttribute("aria-pressed", "false");
-      if (!desktopEqOpen) stopMiniEq();
+      if (!desktopEqOpen && !isStereoMode) stopMiniEq();
+    }
+    if (enabled && isStereoMode) {
+      isStereoMode = false;
+      document.body.classList.remove("stereo-mode");
     }
     await invoke("set_mini_mode", { enabled });
     isMiniMode = enabled;
     document.body.classList.toggle("mini-mode", enabled);
     if (enabled && desktopEqOpen) startMiniEq();
-    if (!enabled && !desktopEqOpen) stopMiniEq();
+    if (!enabled && !desktopEqOpen && !isStereoMode) stopMiniEq();
   } catch (error) {
     alert(`Could not switch mini player mode:\n${error}`);
+  }
+}
+
+const STEREO_UX_DESIGNS = [
+  {
+    id: "champagne-pioneer",
+    name: "Champagne Hi-Fi Deck",
+    desc: "Brushed champagne-gold Pioneer faceplate, amber VFD, and walnut side cheeks.",
+    modelTag: "PIONEER-STYLE REFERENCE DECK",
+    themeId: "champagne-gold",
+    swatches: ["#dfd7c4", "#5a351c", "#f59e0b"],
+  },
+  {
+    id: "alpine-green",
+    name: "Alpine Car Audio",
+    desc: "Matte black head-unit rack with glowing emerald-green VFD & backlit keys.",
+    modelTag: "ALPINE-STYLE GRAPHIC EQ",
+    themeId: "alpine-emerald",
+    swatches: ["#101314", "#050907", "#4ade80"],
+  },
+  {
+    id: "technics-vu",
+    name: "Technics Dual VU Rack",
+    desc: "Brushed charcoal stereo deck with warm backlit analog VU meters & cassette reels.",
+    modelTag: "NEW CLASS A • DUAL VU",
+    themeId: "technics-charcoal",
+    swatches: ["#2d3036", "#f4edd6", "#e5a04d"],
+  },
+  {
+    id: "walnut-studio",
+    name: "Sony Walnut Studio",
+    desc: "Dark gunmetal faceplate framed in walnut woodgrain with cyan VFD telemetry.",
+    modelTag: "WOODGRAIN REFERENCE STUDIO",
+    themeId: "walnut-studio",
+    swatches: ["#272526", "#693b1e", "#38bdf8"],
+  },
+];
+
+let stereoUxDesign = (() => {
+  try {
+    return localStorage.getItem("stereo-ux-design") || "";
+  } catch {
+    return "";
+  }
+})();
+let isStereoMode = false;
+
+function syncStereoButtonsVisibility() {
+  const hasDesign = STEREO_UX_DESIGNS.some((d) => d.id === stereoUxDesign);
+  if ($("stereo-player-btn")) $("stereo-player-btn").hidden = !hasDesign;
+  if ($("stereo-player-sidebar")) $("stereo-player-sidebar").hidden = !hasDesign;
+  const design = STEREO_UX_DESIGNS.find((d) => d.id === stereoUxDesign);
+  if (design) {
+    document.documentElement.dataset.stereoUx = design.id;
+    if ($("stereo-model-tag")) $("stereo-model-tag").textContent = design.modelTag;
+  }
+}
+
+function renderStereoUxDesigns() {
+  const grid = $("stereo-ux-grid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  STEREO_UX_DESIGNS.forEach((design) => {
+    const card = document.createElement("button");
+    card.className = `theme-card ${design.id === stereoUxDesign ? "active" : ""}`;
+    card.innerHTML = `
+      <div class="theme-swatches">
+        <span class="theme-swatch" style="background:${design.swatches[0]}"></span>
+        <span class="theme-swatch" style="background:${design.swatches[1]}"></span>
+        <span class="theme-swatch" style="background:${design.swatches[2]}"></span>
+      </div>
+      <div class="theme-name">${design.name}</div>
+      <div class="eq-style-desc">${design.desc}</div>
+    `;
+    card.addEventListener("click", () => {
+      stereoUxDesign = design.id;
+      try {
+        localStorage.setItem("stereo-ux-design", stereoUxDesign);
+      } catch {}
+      applyTheme(design.themeId);
+      syncStereoButtonsVisibility();
+      renderStereoUxDesigns();
+      setStereoMode(true);
+    });
+    grid.appendChild(card);
+  });
+}
+
+function renderStereoEqRack() {
+  const rack = $("stereo-eq-rack");
+  if (!rack) return;
+  rack.innerHTML = "";
+  if ($("stereo-eq-toggle")) $("stereo-eq-toggle").checked = dspEqEnabled;
+  DSP_EQ_FREQS.forEach((label, idx) => {
+    const col = document.createElement("div");
+    col.className = "stereo-eq-col";
+    const slider = document.createElement("input");
+    slider.type = "range";
+    slider.min = "-12";
+    slider.max = "12";
+    slider.step = "0.5";
+    slider.value = String(dspEqGains[idx] || 0);
+    slider.ariaLabel = `Stereo EQ ${label}`;
+    slider.addEventListener("input", () => {
+      dspEqGains[idx] = Number(slider.value) || 0;
+      if (!dspEqEnabled) dspEqEnabled = true;
+      if ($("stereo-eq-toggle")) $("stereo-eq-toggle").checked = true;
+      renderDspEqRack();
+      applyDspEq();
+    });
+    const freq = document.createElement("span");
+    freq.className = "stereo-eq-freq";
+    freq.textContent = label;
+    col.appendChild(slider);
+    col.appendChild(freq);
+    rack.appendChild(col);
+  });
+}
+
+async function setStereoMode(enabled) {
+  if (enabled && !STEREO_UX_DESIGNS.some((d) => d.id === stereoUxDesign)) {
+    stereoUxDesign = STEREO_UX_DESIGNS[0].id;
+    syncStereoButtonsVisibility();
+  }
+  if (enabled && isMiniMode) {
+    await setMiniMode(false);
+  }
+  isStereoMode = Boolean(enabled);
+  document.body.classList.toggle("stereo-mode", isStereoMode);
+  if (isStereoMode) {
+    syncStereoButtonsVisibility();
+    renderStereoEqRack();
+    updateNowPlayingUI();
+    syncVolumeUI(Number($("volume-slider")?.value || 85), false);
+    if ($("stereo-shuffle")) $("stereo-shuffle").classList.toggle("active", shuffleOn);
+    if ($("stereo-repeat")) $("stereo-repeat").classList.toggle("active", repeatMode !== "off");
+    startMiniEq();
+  } else if (!miniEqOpen && !desktopEqOpen) {
+    stopMiniEq();
   }
 }
 
@@ -2637,8 +2804,68 @@ $("eq-sensitivity-slider")?.addEventListener("input", (e) => {
   } catch {}
 });
 
+function drawAnalogVuMeter(canvas, level, inkColor, needleColor) {
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w / 2;
+  const cy = h + 16;
+  const radius = h - 4;
+  const startAng = Math.PI * 1.24;
+  const endAng = Math.PI * 1.76;
+
+  // Scale arc
+  ctx.strokeStyle = inkColor;
+  ctx.lineWidth = 1.4;
+  ctx.globalAlpha = 0.7;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius - 14, startAng, endAng);
+  ctx.stroke();
+
+  // Red overload zone (+0 to +3 dB)
+  ctx.strokeStyle = needleColor;
+  ctx.lineWidth = 3;
+  ctx.globalAlpha = 0.88;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius - 14, startAng + (endAng - startAng) * 0.72, endAng);
+  ctx.stroke();
+
+  // Scale ticks
+  ctx.globalAlpha = 0.8;
+  for (let i = 0; i <= 10; i++) {
+    const a = startAng + ((endAng - startAng) * i) / 10;
+    const r1 = radius - 18;
+    const r2 = radius - (i % 2 === 0 ? 8 : 11);
+    ctx.strokeStyle = i >= 8 ? needleColor : inkColor;
+    ctx.lineWidth = i % 2 === 0 ? 1.6 : 1;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+    ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = inkColor;
+  ctx.font = "bold 11px Segoe UI, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("VU", cx, h - 18);
+
+  // Swinging needle
+  const clamped = Math.max(0, Math.min(1, level));
+  const needleAng = startAng + (endAng - startAng) * clamped;
+  ctx.strokeStyle = needleColor;
+  ctx.lineWidth = 2.2;
+  ctx.globalAlpha = 0.96;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.cos(needleAng) * (radius - 6), cy + Math.sin(needleAng) * (radius - 6));
+  ctx.stroke();
+}
+
 function drawMiniEq() {
-  if (!miniEqOpen && !desktopEqOpen) {
+  if (!miniEqOpen && !desktopEqOpen && !isStereoMode) {
     miniEqRaf = null;
     return;
   }
@@ -2668,7 +2895,20 @@ function drawMiniEq() {
   }
 
   if (miniEqOpen) renderEqOnCanvas($("mini-eq-canvas"), accent, textColor);
-  if (desktopEqOpen && !isMiniMode) renderEqOnCanvas($("desktop-eq-canvas"), accent, textColor);
+  if (desktopEqOpen && !isMiniMode && !isStereoMode) renderEqOnCanvas($("desktop-eq-canvas"), accent, textColor);
+  if (isStereoMode) {
+    const unit = document.querySelector(".stereo-unit");
+    const uStyles = unit ? getComputedStyle(unit) : styles;
+    const vfdFg = uStyles.getPropertyValue("--stereo-vfd-fg").trim() || accent;
+    const vfdAccent = uStyles.getPropertyValue("--stereo-vfd-accent").trim() || textColor;
+    const vuInk = uStyles.getPropertyValue("--stereo-vu-ink").trim() || "#222222";
+    const vuNeedle = uStyles.getPropertyValue("--stereo-vu-needle").trim() || "#dc2626";
+    renderEqOnCanvas($("stereo-vfd-canvas"), vfdFg, vfdAccent);
+    const avgL = eqLeftBars.reduce((a, b) => a + b, 0) / eqLeftBars.length;
+    const avgR = eqRightBars.reduce((a, b) => a + b, 0) / eqRightBars.length;
+    drawAnalogVuMeter($("stereo-vu-left"), Math.min(1, avgL * 1.45), vuInk, vuNeedle);
+    drawAnalogVuMeter($("stereo-vu-right"), Math.min(1, avgR * 1.45), vuInk, vuNeedle);
+  }
   miniEqRaf = requestAnimationFrame(drawMiniEq);
 }
 
@@ -2676,7 +2916,7 @@ function startMiniEq() {
   if (!miniEqRaf) miniEqRaf = requestAnimationFrame(drawMiniEq);
   if (!eqPollTimer) {
     eqPollTimer = setInterval(async () => {
-      if ((!miniEqOpen && !desktopEqOpen) || !isPlaying) return;
+      if ((!miniEqOpen && !desktopEqOpen && !isStereoMode) || !isPlaying) return;
       try {
         const data = await invoke("get_eq_data");
         if (data && Array.isArray(data.mono)) {
@@ -2754,6 +2994,45 @@ window.addEventListener("mouseup", () => {
 
 $("mini-player-btn").addEventListener("click", () => setMiniMode(true));
 $("mini-player-sidebar").addEventListener("click", () => setMiniMode(true));
+$("stereo-player-btn")?.addEventListener("click", () => setStereoMode(true));
+$("stereo-player-sidebar")?.addEventListener("click", () => setStereoMode(true));
+$("stereo-to-desktop")?.addEventListener("click", () => setStereoMode(false));
+$("stereo-to-mini")?.addEventListener("click", () => setMiniMode(true));
+$("stereo-play")?.addEventListener("click", () => $("play-pause")?.click());
+$("stereo-prev")?.addEventListener("click", () => $("previous")?.click());
+$("stereo-next")?.addEventListener("click", () => $("next")?.click());
+$("stereo-stop")?.addEventListener("click", async () => {
+  await invoke("stop_audio").catch(() => {});
+  isPlaying = false;
+  stopPolling();
+  syncSeekUI(0, tracks[currentIndex]?.durationSecs || 0);
+  updateNowPlayingUI();
+});
+$("stereo-shuffle")?.addEventListener("click", () => {
+  $("shuffle")?.click();
+  $("stereo-shuffle").classList.toggle("active", shuffleOn);
+});
+$("stereo-repeat")?.addEventListener("click", () => {
+  $("repeat")?.click();
+  $("stereo-repeat").classList.toggle("active", repeatMode !== "off");
+});
+$("stereo-seek")?.addEventListener("input", (e) => {
+  const val = Number(e.target.value) || 0;
+  invoke("seek_audio", { positionSecs: val }).catch(() => {});
+  syncSeekUI(val, tracks[currentIndex]?.durationSecs);
+});
+$("stereo-volume")?.addEventListener("input", (e) => applyVolume(Number(e.target.value)));
+$("stereo-eq-toggle")?.addEventListener("change", (e) => {
+  dspEqEnabled = Boolean(e.target.checked);
+  if ($("dsp-eq-toggle")) $("dsp-eq-toggle").checked = dspEqEnabled;
+  applyDspEq();
+});
+$("stereo-eq-flat")?.addEventListener("click", () => {
+  dspEqGains = new Array(10).fill(0);
+  renderDspEqRack();
+  renderStereoEqRack();
+  applyDspEq();
+});
 $("mini-expand").addEventListener("click", () => setMiniMode(false));
 $("mini-minimize").addEventListener("click", () => invoke("minimize_window").catch(() => {}));
 $("mini-deck-power").addEventListener("click", togglePlayPause);
@@ -4083,7 +4362,8 @@ async function switchLibrary(id) {
   preQueuedIndex = -1;
   activeGroupFilter = null;
   currentView = "All songs";
-  renderLibrarySelectors();
+  syncStereoButtonsVisibility();
+renderLibrarySelectors();
   await restoreLibrary();
   renderQueueDrawer();
   renderAll();
@@ -4106,7 +4386,8 @@ $("library-rename-btn")?.addEventListener("click", () => {
   if (!name || !name.trim()) return;
   lib.name = name.trim();
   persistLibrariesMeta();
-  renderLibrarySelectors();
+  syncStereoButtonsVisibility();
+renderLibrarySelectors();
 });
 $("library-delete-btn")?.addEventListener("click", async () => {
   const targetId = $("library-manager-select")?.value || activeLibraryId;
@@ -4122,7 +4403,8 @@ $("library-delete-btn")?.addEventListener("click", async () => {
   if (activeLibraryId === targetId) {
     await switchLibrary("main");
   } else {
-    renderLibrarySelectors();
+    syncStereoButtonsVisibility();
+renderLibrarySelectors();
   }
 });
 
@@ -4258,6 +4540,7 @@ $("dsp-effect-preset")?.addEventListener("change", (e) => {
   } catch {}
 });
 
+syncStereoButtonsVisibility();
 renderLibrarySelectors();
 syncDspEffectsUI();
 applyDspEffects();

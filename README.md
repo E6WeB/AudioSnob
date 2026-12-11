@@ -1,4 +1,4 @@
-# AudioSnob v1.0.8
+# AudioSnob v1.0.15
 
 *Your Music. Your Standards. Your Attitude.* — A modern, lightweight Windows desktop music player built with **Tauri 2**, **Rust**, **Rodio**, **Lofty**, and **Vite**.
 
@@ -30,6 +30,18 @@
   - Two-way **Windows Core Audio system volume sync** (with Settings toggle)
   - 15 curated themes (including **Monochrome**, **OLED Onyx**, and **Studio Split**), 13 solid accents, and 8 gradient accents
   - Frameless custom Windows titlebar, turntable app icon, splash intro, and NSIS installer with in-place upgrade support
+
+## Stereo Rack UX Designs
+
+Choose from 4 vintage Hi-Fi Stereo Rack UX designs in **Settings → Themes**, each with a matching theme and live VFD spectrum, dual analog needle VU meters, spinning cassette reels, and a 10-band graphic EQ:
+
+| Champagne Hi-Fi Deck | Alpine Car Audio |
+| --- | --- |
+| ![Champagne Hi-Fi Deck](screenshots/stereo-champagne.png) | ![Alpine Car Audio](screenshots/stereo-alpine.png) |
+
+| Technics Dual VU Rack | Sony Walnut Studio |
+| --- | --- |
+| ![Technics Dual VU Rack](screenshots/stereo-technics.png) | ![Sony Walnut Studio](screenshots/stereo-walnut.png) |
 
 ## Keyboard Shortcuts
 
@@ -66,4 +78,4 @@ npm run tauri:build
 
 Build outputs:
 - Executable: `src-tauri/target/release/audiosnob.exe`
-- Windows Installer: `src-tauri/target/release/bundle/nsis/AudioSnob_1.0.8_x64-setup.exe`
+- Windows Installer (`.msi`): `src-tauri/target/release/bundle/msi/AudioSnob_1.0.15_x64_en-US.msi`
