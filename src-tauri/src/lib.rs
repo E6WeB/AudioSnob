@@ -329,6 +329,9 @@ struct TrackMetadata {
     duration_secs: Option<f64>,
     replay_gain_db: Option<f64>,
     format: String,
+    sample_rate_hz: Option<u32>,
+    bit_depth: Option<u8>,
+    bitrate_kbps: Option<u32>,
     cover_path: Option<String>,
 }
 
@@ -512,6 +515,9 @@ fn read_track_metadata(
             duration_secs: None,
             replay_gain_db: None,
             format,
+            sample_rate_hz: None,
+            bit_depth: None,
+            bitrate_kbps: None,
             cover_path: folder_cover,
         };
     };
@@ -520,6 +526,9 @@ fn read_track_metadata(
     let dur = props.duration().as_secs_f64();
     let duration_secs = if dur > 0.0 { Some(dur) } else { None };
     let replay_gain_db = extract_replay_gain_db(&tagged);
+    let sample_rate_hz = props.sample_rate();
+    let bit_depth = props.bit_depth();
+    let bitrate_kbps = props.audio_bitrate().or_else(|| props.overall_bitrate());
 
     let tag = tagged.primary_tag().or_else(|| tagged.first_tag());
     let title = tag
@@ -561,6 +570,9 @@ fn read_track_metadata(
         duration_secs,
         replay_gain_db,
         format,
+        sample_rate_hz,
+        bit_depth,
+        bitrate_kbps,
         cover_path: embedded_cover.or(folder_cover),
     }
 }
@@ -1631,6 +1643,89 @@ fn close_app(window: WebviewWindow) -> Result<(), String> {
     window.close().map_err(|e| e.to_string())
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct CustomVisualizerFile {
+    id: String,
+    name: String,
+    code: String,
+}
+
+fn visualizers_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    let dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|e| e.to_string())?
+        .join("visualizers");
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let readme = dir.join("README.txt");
+    if !readme.exists() {
+        let _ = fs::write(
+            &readme,
+            "Drop .js visualizer plugin files here.\n\nExample plugin (my-bars.js):\n\nfunction draw(ctx, state) {\n  const { width, height, bars, accent } = state;\n  const gap = 4;\n  const barW = (width - gap * (bars.length - 1)) / bars.length;\n  ctx.fillStyle = accent;\n  for (let i = 0; i < bars.length; i++) {\n    const h = Math.max(4, bars[i] * (height - 8));\n    ctx.fillRect(i * (barW + gap), height - h, barW, h);\n  }\n}\n",
+        );
+    }
+    Ok(dir)
+}
+
+#[tauri::command]
+fn list_custom_visualizers(app: AppHandle) -> Result<Vec<CustomVisualizerFile>, String> {
+    let dir = visualizers_dir(&app)?;
+    let mut list = Vec::new();
+    let entries = fs::read_dir(&dir).map_err(|e| e.to_string())?;
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.extension().and_then(|e| e.to_str()).map(|s| s.eq_ignore_ascii_case("js")).unwrap_or(false) {
+            if let Ok(code) = fs::read_to_string(&path) {
+                let stem = path
+                    .file_stem()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or("custom")
+                    .to_string();
+                let id = format!("plugin:{}", stem);
+                let name = stem.replace(['-', '_'], " ");
+                list.push(CustomVisualizerFile { id, name, code });
+            }
+        }
+    }
+    list.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    Ok(list)
+}
+
+#[tauri::command]
+fn open_visualizers_folder(app: AppHandle) -> Result<(), String> {
+    let dir = visualizers_dir(&app)?;
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("explorer")
+            .arg(&dir)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg(&dir)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+    #[cfg(target_os = "linux")]
+    {
+        std::process::Command::new("xdg-open")
+            .arg(&dir)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn set_tray_tooltip(app: AppHandle, text: String) {
+    if let Some(tray) = app.tray_by_id("main-tray") {
+        let _ = tray.set_tooltip(Some(text));
+    }
+}
+
 #[tauri::command]
 fn start_drag(window: WebviewWindow) -> Result<(), String> {
     window.start_dragging().map_err(|e| e.to_string())
@@ -1640,6 +1735,7 @@ fn setup_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let show_item = MenuItemBuilder::with_id("show", "Show / Focus").build(app)?;
     let mini_item = MenuItemBuilder::with_id("mini", "Toggle Mini Player").build(app)?;
     let play_item = MenuItemBuilder::with_id("play_pause", "Play / Pause").build(app)?;
+    let stop_item = MenuItemBuilder::with_id("stop", "Stop Playback").build(app)?;
     let next_item = MenuItemBuilder::with_id("next", "Next Track").build(app)?;
     let prev_item = MenuItemBuilder::with_id("previous", "Previous Track").build(app)?;
     let quit_item = MenuItemBuilder::with_id("quit", "Quit").build(app)?;
@@ -1649,13 +1745,14 @@ fn setup_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             &show_item,
             &mini_item,
             &play_item,
+            &stop_item,
             &next_item,
             &prev_item,
             &quit_item,
         ])
         .build()?;
 
-    let mut builder = TrayIconBuilder::new()
+    let mut builder = TrayIconBuilder::with_id("main-tray")
         .menu(&menu)
         .tooltip("AudioSnob")
         .on_menu_event(|app, event| match event.id().as_ref() {
@@ -1671,6 +1768,9 @@ fn setup_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             }
             "play_pause" => {
                 let _ = app.emit("media-key", "play-pause");
+            }
+            "stop" => {
+                let _ = app.emit("tray-action", "stop");
             }
             "next" => {
                 let _ = app.emit("media-key", "next");
@@ -1772,7 +1872,10 @@ pub fn run() {
             minimize_window,
             toggle_maximize,
             close_app,
-            start_drag
+            start_drag,
+            set_tray_tooltip,
+            list_custom_visualizers,
+            open_visualizers_folder
         ])
         .run(tauri::generate_context!())
         .expect("error while running AudioSnob");

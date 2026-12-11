@@ -14,15 +14,19 @@ Follow these steps to build and publish a new AudioSnob release to GitHub (`E6We
 - Confirm GitHub CLI is available (`gh` or `"C:\Program Files\GitHub CLI\gh.exe"`) and authenticated (`gh auth status`).
 
 ## Steps
-1. **Build the Release Bundle**
-   Run `npm run tauri:build` and verify the NSIS installer exists at:
-   `src-tauri\target\release\bundle\nsis\AudioSnob_<version>_x64-setup.exe`
+1. **Build the Release Bundles**
+   Run `npm run tauri:build` and verify the Windows `.msi` installer exists at:
+   `src-tauri\target\release\bundle\msi\AudioSnob_<version>_x64_en-US.msi`
+   Also create a portable `.zip` of the main binary (`audiosnob.exe`):
+   ```powershell
+   Compress-Archive -Path "F:\GitHub\AudioSnob\src-tauri\target\release\audiosnob.exe" -DestinationPath "F:\GitHub\AudioSnob\src-tauri\target\release\AudioSnob_<version>_portable_x64.zip" -Force
+   ```
 2. **Commit & Push to `origin/main`**
    Check `git status -sb`. If there are uncommitted or unpushed changes, commit them and push to `origin main`.
 3. **Create & Publish the GitHub Release**
-   Run `gh release create` with the `v<version>` tag, title `AudioSnob v<version>`, target `main`, release notes summarizing the changes, and the NSIS installer asset:
+   Run `gh release create` with the `v<version>` tag, title `AudioSnob v<version>`, target `main`, release notes summarizing the changes, and upload the `.msi` installer and portable `.zip` (avoiding raw NSIS `.exe` if Defender flags it):
    ```powershell
-   & "C:\Program Files\GitHub CLI\gh.exe" release create "v<version>" "F:\GitHub\AudioSnob\src-tauri\target\release\bundle\nsis\AudioSnob_<version>_x64-setup.exe" --title "AudioSnob v<version>" --target main --notes "<release-notes>"
+   & "C:\Program Files\GitHub CLI\gh.exe" release create "v<version>" "F:\GitHub\AudioSnob\src-tauri\target\release\bundle\msi\AudioSnob_<version>_x64_en-US.msi" "F:\GitHub\AudioSnob\src-tauri\target\release\AudioSnob_<version>_portable_x64.zip" --title "AudioSnob v<version>" --target main --notes "<release-notes>"
    ```
 4. **Verify**
    Confirm the command exits with code `0` and returns the published release URL (`https://github.com/E6WeB/AudioSnob/releases/tag/v<version>`).

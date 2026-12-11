@@ -80,6 +80,14 @@
         </div>
 
         <div class="nav-group">
+          <div class="nav-label">SMART PLAYLISTS</div>
+          <button class="nav-item" data-view="smart:most-played"><span>Most Played</span><span class="nav-count" id="count-most-played"></span></button>
+          <button class="nav-item" data-view="smart:top-rated"><span>Top Rated</span><span class="nav-count" id="count-top-rated"></span></button>
+          <button class="nav-item" data-view="smart:never-played"><span>Never Played</span><span class="nav-count" id="count-never-played"></span></button>
+          <button class="nav-item" data-view="smart:lossless"><span>Lossless / Hi-Res</span><span class="nav-count" id="count-lossless"></span></button>
+        </div>
+
+        <div class="nav-group">
           <div class="nav-label-row">
             <span class="nav-label">PLAYLISTS</span>
             <button class="nav-add-btn" id="new-playlist-btn" title="Create playlist">＋</button>
@@ -203,12 +211,25 @@
               <p>Choose a theme for the main player and mini-player.</p>
               <div class="theme-grid" id="theme-grid"></div>
             </div>
+            <div class="settings-section">
+              <h2>Theme &amp; Accent Pack</h2>
+              <p>Export your current theme and accent setup as JSON, or import a shared pack.</p>
+              <div class="accent-controls">
+                <button class="secondary-btn" id="theme-pack-export">Export Pack (.json)</button>
+                <button class="secondary-btn" id="theme-pack-import">Import Pack (.json)</button>
+                <input type="file" id="theme-pack-file" accept=".json,application/json" hidden />
+              </div>
+            </div>
           </div>
 
           <div class="settings-panel" role="tabpanel" data-settings-panel="eq" hidden>
             <div class="settings-section">
               <h2>Visual EQ Style</h2>
               <p>Choose which visualizer style appears when you open the EQ drawer in the Desktop or Mini Player.</p>
+              <div class="settings-inline-row" style="margin-bottom: 12px;">
+                <button class="secondary-btn" id="eq-reload-plugins">↻ Reload Custom Plugins</button>
+                <button class="secondary-btn" id="eq-open-plugins-dir">📁 Open Visualizers Folder</button>
+              </div>
               <div class="eq-style-grid" id="eq-style-grid"></div>
             </div>
             <div class="settings-section">
@@ -269,8 +290,8 @@
               </label>
             </div>
             <div class="settings-section">
-              <h2>Crossfade &amp; ReplayGain</h2>
-              <p>Smoothly blend between tracks and normalize loudness using ReplayGain tags.</p>
+              <h2>Playback Transitions &amp; ReplayGain</h2>
+              <p>Enable gapless playback, smoothly blend between tracks with crossfade, and normalize loudness.</p>
               <div class="settings-inline-row">
                 <span style="font-size: 13px;">Crossfade:</span>
                 <input
@@ -287,6 +308,10 @@
                 <span id="crossfade-val" class="volume-pct">Off</span>
               </div>
               <label class="settings-check-row" style="margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+                <input type="checkbox" id="gapless-toggle" checked />
+                <span>Enable gapless playback (when Crossfade is Off)</span>
+              </label>
+              <label class="settings-check-row" style="margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
                 <input type="checkbox" id="replay-gain-toggle" />
                 <span>Enable ReplayGain volume normalization</span>
               </label>
@@ -409,7 +434,7 @@
                 A modern Windows music player for people who have standards. Your music, your library, your rules. No subscriptions. No nonsense.
               </p>
               <div class="about-list">
-                <div class="about-row"><span>Version</span><strong>1.0.11</strong></div>
+                <div class="about-row"><span>Version</span><strong>1.0.13</strong></div>
                 <div class="about-row"><span>Engine</span><strong>Tauri 2 · Rust · Rodio · Lofty</strong></div>
                 <div class="about-row"><span>Supported Formats</span><strong>MP3, FLAC, WAV, AAC, OGG, M4A</strong></div>
                 <div class="about-row"><span>Library Storage</span><strong>Local AppData (library.json)</strong></div>
@@ -437,6 +462,7 @@
               <select id="add-to-playlist" class="playlist-select" aria-label="Add track to playlist">
                 <option value="">＋ Playlist</option>
               </select>
+              <span id="detail-spec-badge" class="spec-badge" hidden></span>
             </div>
           </div>
         </div>
@@ -466,6 +492,9 @@
         </div>
 
         <div class="bottom-volume">
+          <button class="mode-btn queue-toggle-btn" id="queue-toggle" title="Up Next Queue" aria-pressed="false" aria-label="Toggle Up Next Queue">
+            ☰<span class="queue-badge" id="queue-badge" hidden>0</span>
+          </button>
           <button class="mode-btn" id="desktop-eq-toggle" title="Toggle Visual EQ" aria-pressed="false" aria-label="Toggle Visual EQ">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
               <rect x="2" y="7" width="2.5" height="7" rx="1" />
@@ -490,6 +519,21 @@
         <div class="desktop-eq-drawer" id="desktop-eq-drawer" hidden>
           <canvas id="desktop-eq-canvas" width="900" height="72"></canvas>
         </div>
+
+        <aside class="queue-drawer" id="queue-drawer" hidden aria-label="Up Next Queue">
+          <div class="queue-drawer-header">
+            <div class="queue-drawer-title">
+              <span>Up Next Queue</span>
+              <span class="queue-count-label" id="queue-count-label">0 tracks</span>
+            </div>
+            <div class="queue-drawer-actions">
+              <button class="secondary-btn" id="queue-save-playlist">＋ Save as Playlist</button>
+              <button class="secondary-btn" id="queue-clear-btn">Clear</button>
+              <button class="icon-btn" id="queue-close-btn" title="Close Queue" aria-label="Close Queue">✕</button>
+            </div>
+          </div>
+          <div class="queue-list" id="queue-list"></div>
+        </aside>
       </section>
     </div>
 
