@@ -72,6 +72,13 @@
       <!-- Column 1: Left Sidebar -->
       <aside class="sidebar" aria-label="Library navigation">
         <div class="nav-group">
+          <div class="nav-label">ACTIVE LIBRARY</div>
+          <select id="library-switcher" class="library-select" aria-label="Switch active music library">
+            <option value="main">Main Library</option>
+          </select>
+        </div>
+
+        <div class="nav-group">
           <div class="nav-label">LIBRARY</div>
           <button class="nav-item active" data-view="All songs"><span>All songs</span><span class="nav-count" id="count-all"></span></button>
           <button class="nav-item" data-view="Recents"><span>Recents</span></button>
@@ -272,6 +279,38 @@
               </div>
               <div class="dsp-eq-rack" id="dsp-eq-rack"></div>
             </div>
+            <div class="settings-section">
+              <h2>Custom DSP Effect Chain</h2>
+              <p>Shape stereo imaging and dynamics in real time with Stereo Width and Soft Limiting.</p>
+              <div class="settings-inline-row" style="margin-bottom: 10px;">
+                <span style="font-size: 13px;">Chain Preset:</span>
+                <select id="dsp-effect-preset" class="settings-select" aria-label="DSP effect preset">
+                  <option value="clean">Studio Clean</option>
+                  <option value="wide">Wide Soundstage</option>
+                  <option value="warm">Warm &amp; Smooth</option>
+                  <option value="mono">Mono Check</option>
+                </select>
+              </div>
+              <div class="settings-inline-row">
+                <span style="font-size: 13px;">Stereo Width:</span>
+                <input
+                  type="range"
+                  id="dsp-stereo-width"
+                  class="range-slider"
+                  min="0"
+                  max="200"
+                  step="5"
+                  value="100"
+                  style="max-width: 180px;"
+                  aria-label="Stereo width percentage"
+                />
+                <span id="dsp-stereo-width-val" class="volume-pct">100%</span>
+              </div>
+              <label class="settings-check-row" style="margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+                <input type="checkbox" id="dsp-soft-limiter" />
+                <span>Enable Soft Limiter (Anti-Clip)</span>
+              </label>
+            </div>
           </div>
 
           <div class="settings-panel" role="tabpanel" data-settings-panel="settings" hidden>
@@ -339,9 +378,10 @@
               <p>Scan free online databases (MusicBrainz, Cover Art Archive &amp; iTunes) to fill missing Artist, Album, Year, Genre, and Cover Art in ID3v2.3 format.</p>
               <div class="settings-inline-row">
                 <select id="online-source-select" class="settings-select" aria-label="Online metadata source">
-                  <option value="auto">Auto (MusicBrainz + iTunes)</option>
+                  <option value="auto">Auto (MusicBrainz + iTunes + Discogs)</option>
                   <option value="musicbrainz">MusicBrainz + Cover Art Archive</option>
                   <option value="itunes">iTunes Search API</option>
+                  <option value="discogs">Discogs Database</option>
                 </select>
                 <button class="primary-btn" id="online-scan-missing-btn">🌐 Update Missing Tags (ID3v2.3)</button>
                 <button class="secondary-btn danger-btn" id="online-scan-stop-btn" hidden>Stop</button>
@@ -349,6 +389,38 @@
               <div style="margin-top: 8px;">
                 <span id="online-scan-status" class="settings-status"></span>
               </div>
+            </div>
+            <div class="settings-section">
+              <h2>Multiple Libraries</h2>
+              <p>Keep separate music collections (e.g. Main, Lossless, DJ Crates), each stored in its own library file.</p>
+              <div class="settings-inline-row">
+                <select id="library-manager-select" class="settings-select" aria-label="Select library to manage"></select>
+                <button class="secondary-btn" id="library-new-btn">＋ New Library</button>
+                <button class="secondary-btn" id="library-rename-btn">Rename</button>
+                <button class="secondary-btn danger-btn" id="library-delete-btn">Delete</button>
+              </div>
+            </div>
+            <div class="settings-section">
+              <h2>Integrations (ListenBrainz &amp; Discord)</h2>
+              <p>Scrobble plays to ListenBrainz and share Now Playing status with Discord Rich Presence.</p>
+              <label class="settings-check-row" style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+                <input type="checkbox" id="listenbrainz-toggle" />
+                <span>Enable ListenBrainz scrobbling</span>
+              </label>
+              <div class="settings-inline-row" style="margin-top: 8px;">
+                <input
+                  type="password"
+                  id="listenbrainz-token"
+                  class="settings-select"
+                  style="min-width: 240px;"
+                  placeholder="ListenBrainz User Token"
+                  aria-label="ListenBrainz User Token"
+                />
+              </div>
+              <label class="settings-check-row" style="margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+                <input type="checkbox" id="discord-rpc-toggle" />
+                <span>Enable Discord Rich Presence</span>
+              </label>
             </div>
             <div class="settings-section">
               <h2>Duplicate Tracks</h2>
@@ -419,11 +491,7 @@
           <div class="settings-panel" role="tabpanel" data-settings-panel="about" hidden>
             <div class="settings-section about-hero">
               <div class="about-title-row">
-                <svg class="about-flat-icon" viewBox="0 0 32 32" aria-hidden="true">
-                  <rect width="32" height="32" rx="7" fill="var(--accent)" />
-                  <circle cx="16" cy="16" r="9" fill="none" stroke="var(--accent-contrast)" stroke-width="2.2" />
-                  <circle cx="16" cy="16" r="2.6" fill="var(--accent-contrast)" />
-                </svg>
+                <img class="about-flat-icon" src="/turntable-icon.png" alt="AudioSnob Turntable" />
                 <h2>AudioSnob</h2>
               </div>
               <p class="about-tagline">Your Music. Your Standards. Your Attitude. — A better way to listen.</p>
@@ -434,7 +502,7 @@
                 A modern Windows music player for people who have standards. Your music, your library, your rules. No subscriptions. No nonsense.
               </p>
               <div class="about-list">
-                <div class="about-row"><span>Version</span><strong>1.0.13</strong></div>
+                <div class="about-row"><span>Version</span><strong>1.0.14</strong></div>
                 <div class="about-row"><span>Engine</span><strong>Tauri 2 · Rust · Rodio · Lofty</strong></div>
                 <div class="about-row"><span>Supported Formats</span><strong>MP3, FLAC, WAV, AAC, OGG, M4A</strong></div>
                 <div class="about-row"><span>Library Storage</span><strong>Local AppData (library.json)</strong></div>

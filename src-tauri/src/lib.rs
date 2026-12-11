@@ -55,6 +55,8 @@ struct DspConfig {
     eq_gains: [f32; 10],
     replay_gain_enabled: bool,
     crossfade_secs: f32,
+    stereo_width: f32,
+    soft_limiter: bool,
     version: u64,
 }
 
@@ -65,6 +67,8 @@ impl Default for DspConfig {
             eq_gains: [0.0; 10],
             replay_gain_enabled: false,
             crossfade_secs: 0.0,
+            stereo_width: 1.0,
+            soft_limiter: false,
             version: 1,
         }
     }
@@ -133,6 +137,9 @@ struct TapSource<S> {
     eq_enabled: bool,
     rg_enabled: bool,
     rg_linear: f32,
+    stereo_width: f32,
+    soft_limiter: bool,
+    pending_r: Option<f32>,
     dsp_version: u64,
     sample_rate: f32,
     sample_counter: u32,
@@ -162,6 +169,9 @@ impl<S: Source> TapSource<S> {
             eq_enabled: false,
             rg_enabled: false,
             rg_linear,
+            stereo_width: 1.0,
+            soft_limiter: false,
+            pending_r: None,
             dsp_version: 0,
             sample_rate: sr as f32,
             sample_counter: 0,
@@ -182,6 +192,8 @@ impl<S: Source> TapSource<S> {
                 self.dsp_version = cfg.version;
                 self.eq_enabled = cfg.eq_enabled;
                 self.rg_enabled = cfg.replay_gain_enabled;
+                self.stereo_width = cfg.stereo_width;
+                self.soft_limiter = cfg.soft_limiter;
                 for (i, &freq) in EQ_BAND_FREQS.iter().enumerate() {
                     self.bands[i].set_peaking(freq, self.sample_rate, cfg.eq_gains[i]);
                 }
@@ -211,27 +223,71 @@ impl<S: Source> TapSource<S> {
             self.local_r.clear();
         }
     }
+    fn process_sample(&mut self, ch: usize, mut sample: f32) -> f32 {
+        if self.rg_enabled {
+            sample *= self.rg_linear;
+        }
+        if self.eq_enabled {
+            for b in &mut self.bands {
+                sample = b.process(ch, sample);
+            }
+        }
+        sample
+    }
+
+    fn finish_sample(&self, sample: f32) -> f32 {
+        if self.soft_limiter {
+            (sample * 1.1).tanh().clamp(-1.0, 1.0)
+        } else {
+            sample.clamp(-1.0, 1.0)
+        }
+    }
 }
 
 impl<S: Source> Iterator for TapSource<S> {
     type Item = f32;
 
     fn next(&mut self) -> Option<f32> {
-        let mut sample = self.inner.next()?;
+        if let Some(r_out) = self.pending_r.take() {
+            self.cur_r = r_out;
+            self.local_l.push(self.cur_l);
+            self.local_r.push(self.cur_r);
+            self.ch_idx = 0;
+            if self.local_l.len() >= 128 {
+                self.flush_local();
+            }
+            return Some(r_out);
+        }
+
+        let raw = self.inner.next()?;
         self.sample_counter = self.sample_counter.wrapping_add(1);
         if self.sample_counter & 255 == 0 {
             self.sync_dsp();
         }
-        if self.rg_enabled {
-            sample *= self.rg_linear;
-        }
-        if self.eq_enabled {
-            let ch = (self.ch_idx as usize).min(1);
-            for b in &mut self.bands {
-                sample = b.process(ch, sample);
+
+        if self.ch_count == 2 && self.ch_idx == 0 && (self.stereo_width - 1.0).abs() > 0.01 {
+            let l = self.process_sample(0, raw);
+            if let Some(raw_r) = self.inner.next() {
+                let r = self.process_sample(1, raw_r);
+                let mid = 0.5 * (l + r);
+                let side = 0.5 * (l - r) * self.stereo_width;
+                let l_out = self.finish_sample(mid + side);
+                let r_out = self.finish_sample(mid - side);
+                self.cur_l = l_out;
+                self.pending_r = Some(r_out);
+                return Some(l_out);
             }
+            let l_out = self.finish_sample(l);
+            self.cur_l = l_out;
+            self.cur_r = l_out;
+            self.local_l.push(self.cur_l);
+            self.local_r.push(self.cur_r);
+            return Some(l_out);
         }
-        sample = sample.clamp(-1.0, 1.0);
+
+        let ch = (self.ch_idx as usize).min(1);
+        let processed = self.process_sample(ch, raw);
+        let sample = self.finish_sample(processed);
         if self.ch_count == 1 {
             self.cur_l = sample;
             self.cur_r = sample;
@@ -285,6 +341,7 @@ struct AudioState {
     device_name: Mutex<Option<String>>,
     last_backup_secs: Mutex<u64>,
     backup_dir: Mutex<Option<PathBuf>>,
+    active_library: Mutex<String>,
     eq_ring: Arc<Mutex<EqRing>>,
     dsp: Arc<Mutex<DspConfig>>,
 }
@@ -298,6 +355,7 @@ impl Default for AudioState {
             device_name: Mutex::new(None),
             last_backup_secs: Mutex::new(0),
             backup_dir: Mutex::new(None),
+            active_library: Mutex::new("main".to_string()),
             eq_ring: Arc::new(Mutex::new(EqRing::default())),
             dsp: Arc::new(Mutex::new(DspConfig::default())),
         }
@@ -614,10 +672,54 @@ async fn scan_files_metadata(paths: Vec<String>, app: AppHandle) -> Result<Vec<T
     .map_err(|e| e.to_string())
 }
 
-fn library_file_path(app: &AppHandle) -> Result<PathBuf, String> {
+fn sanitize_library_id(id: &str) -> String {
+    let clean: String = id
+        .trim()
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' })
+        .collect();
+    if clean.is_empty() {
+        "main".to_string()
+    } else {
+        clean
+    }
+}
+
+fn library_file_path(app: &AppHandle, state: &AudioState) -> Result<PathBuf, String> {
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    Ok(dir.join("library.json"))
+    let lib_id = state
+        .active_library
+        .lock()
+        .map(|g| g.clone())
+        .unwrap_or_else(|_| "main".to_string());
+    if lib_id == "main" {
+        Ok(dir.join("library.json"))
+    } else {
+        Ok(dir.join(format!("library_{}.json", sanitize_library_id(&lib_id))))
+    }
+}
+
+#[tauri::command]
+fn set_active_library(id: String, state: State<'_, AudioState>) -> Result<String, String> {
+    let clean = sanitize_library_id(&id);
+    let mut active = state.active_library.lock().map_err(|_| "Audio state is unavailable")?;
+    *active = clean.clone();
+    Ok(clean)
+}
+
+#[tauri::command]
+fn delete_library_file(id: String, app: AppHandle) -> Result<(), String> {
+    let clean = sanitize_library_id(&id);
+    if clean == "main" {
+        return Err("Cannot delete the Main library".to_string());
+    }
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let path = dir.join(format!("library_{clean}.json"));
+    if path.exists() {
+        fs::remove_file(path).map_err(|e| e.to_string())?;
+    }
+    Ok(())
 }
 
 fn backups_dir(app: &AppHandle, state: &AudioState) -> Result<PathBuf, String> {
@@ -672,7 +774,7 @@ fn create_backup_snapshot(path: &Path, bdir: &Path, now: u64) {
 
 #[tauri::command]
 fn load_library(app: AppHandle, state: State<'_, AudioState>) -> Result<String, String> {
-    let path = library_file_path(&app)?;
+    let path = library_file_path(&app, &state)?;
     if !path.exists() {
         return Ok("{}".to_string());
     }
@@ -693,7 +795,7 @@ fn load_library(app: AppHandle, state: State<'_, AudioState>) -> Result<String, 
 
 #[tauri::command]
 async fn save_library(json: String, app: AppHandle, state: State<'_, AudioState>) -> Result<(), String> {
-    let path = library_file_path(&app)?;
+    let path = library_file_path(&app, &state)?;
     let bdir = backups_dir(&app, &state)?;
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -740,7 +842,7 @@ fn restore_backup(filename: String, app: AppHandle, state: State<'_, AudioState>
         .ok_or("Invalid backup filename")?;
     let bpath = backups_dir(&app, &state)?.join(safe_name);
     let content = fs::read_to_string(&bpath).map_err(|e| format!("Cannot read backup: {e}"))?;
-    let lib_path = library_file_path(&app)?;
+    let lib_path = library_file_path(&app, &state)?;
     fs::write(lib_path, &content).map_err(|e| e.to_string())?;
     Ok(content)
 }
@@ -949,6 +1051,15 @@ fn set_replay_gain(enabled: bool, state: State<'_, AudioState>) -> Result<(), St
 fn set_crossfade(secs: f32, state: State<'_, AudioState>) -> Result<(), String> {
     let mut cfg = state.dsp.lock().map_err(|_| "Audio state is unavailable")?;
     cfg.crossfade_secs = secs.clamp(0.0, 10.0);
+    Ok(())
+}
+
+#[tauri::command]
+fn set_dsp_effects(stereo_width: f32, soft_limiter: bool, state: State<'_, AudioState>) -> Result<(), String> {
+    let mut cfg = state.dsp.lock().map_err(|_| "Audio state is unavailable")?;
+    cfg.stereo_width = stereo_width.clamp(0.0, 2.0);
+    cfg.soft_limiter = soft_limiter;
+    cfg.version = cfg.version.wrapping_add(1);
     Ok(())
 }
 
@@ -1241,6 +1352,61 @@ fn lookup_itunes(
     })
 }
 
+fn lookup_discogs(title: &str, artist: Option<&str>, album: Option<&str>) -> Option<OnlineMetadataResult> {
+    let mut terms = Vec::new();
+    if let Some(a) = artist.filter(|s| !s.trim().is_empty()) {
+        terms.push(a.trim());
+    }
+    if let Some(al) = album.filter(|s| !s.trim().is_empty()) {
+        terms.push(al.trim());
+    } else if !title.trim().is_empty() {
+        terms.push(title.trim());
+    }
+    if terms.is_empty() {
+        return None;
+    }
+    let query = url_encode(&terms.join(" "));
+    let url = format!("https://api.discogs.com/database/search?type=release&per_page=3&q={query}");
+    let json: serde_json::Value = ureq::get(&url)
+        .set("User-Agent", "AudioSnob/1.0.14 +https://github.com/E6WeB/AudioSnob")
+        .timeout(Duration::from_secs(10))
+        .call()
+        .ok()?
+        .into_json()
+        .ok()?;
+    let item = json.get("results")?.as_array()?.first()?;
+    let full_title = item.get("title").and_then(|v| v.as_str()).unwrap_or("").trim();
+    let (disc_artist, disc_album) = if let Some((a, al)) = full_title.split_once(" - ") {
+        (Some(a.trim().to_string()), Some(al.trim().to_string()))
+    } else {
+        (artist.map(|s| s.to_string()), if full_title.is_empty() { None } else { Some(full_title.to_string()) })
+    };
+    let year = item
+        .get("year")
+        .and_then(|v| v.as_str().and_then(parse_year_str).or_else(|| v.as_u64().map(|y| y as u32)));
+    let genre = item
+        .get("genre")
+        .and_then(|v| v.as_array())
+        .and_then(|arr| arr.first())
+        .and_then(|v| v.as_str())
+        .map(|s| s.trim().to_string());
+    let cover_url = item
+        .get("cover_image")
+        .and_then(|v| v.as_str())
+        .map(|s| s.to_string())
+        .filter(|s| !s.is_empty() && !s.contains("spacer.gif"));
+
+    Some(OnlineMetadataResult {
+        title: title.to_string(),
+        artist: disc_artist,
+        album: disc_album,
+        genre,
+        year,
+        cover_url,
+        source_used: "Discogs".to_string(),
+    })
+}
+
 #[tauri::command]
 async fn lookup_online_metadata(
     title: String,
@@ -1256,6 +1422,8 @@ async fn lookup_online_metadata(
                 .ok_or_else(|| "No match found on iTunes".to_string()),
             "musicbrainz" => lookup_musicbrainz(&title, a_ref, al_ref)
                 .ok_or_else(|| "No match found on MusicBrainz".to_string()),
+            "discogs" => lookup_discogs(&title, a_ref, al_ref)
+                .ok_or_else(|| "No match found on Discogs".to_string()),
             _ => {
                 if let Some(mut mb) = lookup_musicbrainz(&title, a_ref, al_ref) {
                     if mb.cover_url.is_none() || mb.genre.is_none() {
@@ -1271,12 +1439,127 @@ async fn lookup_online_metadata(
                     return Ok(mb);
                 }
                 lookup_itunes(&title, a_ref, al_ref)
-                    .ok_or_else(|| "No match found on MusicBrainz or iTunes".to_string())
+                    .or_else(|| lookup_discogs(&title, a_ref, al_ref))
+                    .ok_or_else(|| "No match found on MusicBrainz, iTunes, or Discogs".to_string())
             }
         }
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn scrobble_listenbrainz(
+    token: String,
+    title: String,
+    artist: String,
+    album: Option<String>,
+    duration_secs: Option<u64>,
+) -> Result<(), String> {
+    let tok = token.trim().to_string();
+    if tok.is_empty() {
+        return Err("ListenBrainz token is empty".to_string());
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        let mut track_meta = serde_json::json!({
+            "artist_name": artist,
+            "track_name": title,
+        });
+        if let Some(al) = album.filter(|s| !s.trim().is_empty()) {
+            track_meta["release_name"] = serde_json::json!(al);
+        }
+        if let Some(dur) = duration_secs.filter(|&d| d > 0) {
+            track_meta["additional_info"] = serde_json::json!({
+                "duration_ms": dur * 1000,
+                "media_player": "AudioSnob"
+            });
+        }
+        let body = serde_json::json!({
+            "listen_type": "single",
+            "payload": [{
+                "listened_at": now,
+                "track_metadata": track_meta
+            }]
+        });
+        ureq::post("https://api.listenbrainz.org/1/submit-listens")
+            .set("Authorization", &format!("Token {tok}"))
+            .set("Content-Type", "application/json")
+            .timeout(Duration::from_secs(10))
+            .send_json(body)
+            .map_err(|e| format!("ListenBrainz error: {e}"))?;
+        Ok(())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn update_discord_presence(
+    enabled: bool,
+    title: Option<String>,
+    artist: Option<String>,
+    album: Option<String>,
+    is_playing: bool,
+) -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    {
+        use std::io::Write;
+        tauri::async_runtime::spawn_blocking(move || {
+            let Ok(mut pipe) = std::fs::OpenOptions::new()
+                .read(true)
+                .write(true)
+                .open(r"\\.\pipe\discord-ipc-0")
+            else {
+                return;
+            };
+            let send_frame = |p: &mut std::fs::File, op: u32, payload: &serde_json::Value| -> bool {
+                let bytes = payload.to_string().into_bytes();
+                let mut buf = Vec::with_capacity(8 + bytes.len());
+                buf.extend_from_slice(&op.to_le_bytes());
+                buf.extend_from_slice(&(bytes.len() as u32).to_le_bytes());
+                buf.extend_from_slice(&bytes);
+                p.write_all(&buf).is_ok()
+            };
+            let handshake = serde_json::json!({ "v": 1, "client_id": "1316453827564568626" });
+            if !send_frame(&mut pipe, 0, &handshake) {
+                return;
+            }
+            let pid = std::process::id();
+            let activity = if enabled && is_playing {
+                if let Some(t) = title.filter(|s| !s.trim().is_empty()) {
+                    let state_text = match (artist, album) {
+                        (Some(a), Some(al)) if !a.is_empty() && !al.is_empty() => format!("{a} — {al}"),
+                        (Some(a), _) if !a.is_empty() => a,
+                        _ => "AudioSnob".to_string(),
+                    };
+                    serde_json::json!({
+                        "details": t,
+                        "state": state_text,
+                        "type": 2
+                    })
+                } else {
+                    serde_json::Value::Null
+                }
+            } else {
+                serde_json::Value::Null
+            };
+            let cmd = serde_json::json!({
+                "cmd": "SET_ACTIVITY",
+                "args": { "pid": pid, "activity": activity },
+                "nonce": "audiosnob"
+            });
+            let _ = send_frame(&mut pipe, 1, &cmd);
+        })
+        .await
+        .map_err(|e| e.to_string())?;
+    }
+    #[cfg(not(target_os = "windows"))]
+    let _ = (enabled, title, artist, album, is_playing);
+    Ok(())
 }
 
 #[derive(Serialize)]
@@ -1875,7 +2158,12 @@ pub fn run() {
             start_drag,
             set_tray_tooltip,
             list_custom_visualizers,
-            open_visualizers_folder
+            open_visualizers_folder,
+            set_active_library,
+            delete_library_file,
+            set_dsp_effects,
+            scrobble_listenbrainz,
+            update_discord_presence
         ])
         .run(tauri::generate_context!())
         .expect("error while running AudioSnob");

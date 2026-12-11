@@ -867,6 +867,7 @@ function updateNowPlayingUI() {
     $("mini-title").textContent = emptySub;
     $("mini-play").textContent = "▶";
     invoke("set_tray_tooltip", { text: "AudioSnob" }).catch(() => {});
+    syncDiscordPresence(null, false);
     return;
   }
 
@@ -897,6 +898,7 @@ function updateNowPlayingUI() {
   $("mini-title").textContent = title;
   $("mini-play").textContent = playGlyph;
   invoke("set_tray_tooltip", { text: `AudioSnob — ${artist} - ${title}` }).catch(() => {});
+  syncDiscordPresence(track, isPlaying);
 }
 
 function syncSeekUI(positionSecs, durationSecs) {
@@ -1469,6 +1471,7 @@ async function playTrack(index) {
     if (finalDur && !track.durationSecs) track.durationSecs = finalDur;
     currentIndex = index;
     isPlaying = true;
+    scrobbledCurrentTrack = false;
     playCounts[track.path] = (playCounts[track.path] || 0) + 1;
     recentPaths = [track.path, ...recentPaths.filter((x) => x !== track.path)];
     persistLibrary();
@@ -1546,6 +1549,7 @@ function startPolling() {
         currentIndex = preQueuedIndex;
         preQueuedIndex = -1;
         preQueuedFromUpNext = false;
+        scrobbledCurrentTrack = false;
         if (isMiniMode) {
           liftTonearmForSwap(0);
           setTimeout(dropTonearmAfterSwap, 440);
@@ -1602,6 +1606,24 @@ function startPolling() {
       if (!isSeeking && status.hasTrack) {
         const knownDur = status.durationSecs ?? tracks[currentIndex]?.durationSecs ?? null;
         syncSeekUI(status.positionSecs, knownDur);
+        if (
+          listenBrainzEnabled &&
+          listenBrainzToken &&
+          !scrobbledCurrentTrack &&
+          status.positionSecs >= Math.min(30, (knownDur || 60) * 0.5)
+        ) {
+          const t = tracks[currentIndex];
+          if (t) {
+            scrobbledCurrentTrack = true;
+            invoke("scrobble_listenbrainz", {
+              token: listenBrainzToken,
+              title: trackTitle(t),
+              artist: trackArtist(t),
+              album: t.album || null,
+              durationSecs: knownDur ? Math.round(knownDur) : null,
+            }).catch(() => {});
+          }
+        }
       }
     } catch {}
   }, 250);
@@ -4005,6 +4027,240 @@ $("eq-open-plugins-dir")?.addEventListener("click", () => {
   invoke("open_visualizers_folder").catch((err) => alert(`Could not open folder:\n${err}`));
 });
 
+// Multiple Libraries
+let libraries = (() => {
+  try {
+    const arr = JSON.parse(localStorage.getItem("audiosnob-libraries") || "null");
+    if (Array.isArray(arr) && arr.length) return arr;
+  } catch {}
+  return [{ id: "main", name: "Main Library" }];
+})();
+let activeLibraryId = (() => {
+  try {
+    return localStorage.getItem("audiosnob-active-library") || "main";
+  } catch {
+    return "main";
+  }
+})();
+if (!libraries.some((l) => l.id === activeLibraryId)) activeLibraryId = "main";
+
+function persistLibrariesMeta() {
+  try {
+    localStorage.setItem("audiosnob-libraries", JSON.stringify(libraries));
+    localStorage.setItem("audiosnob-active-library", activeLibraryId);
+  } catch {}
+}
+
+function renderLibrarySelectors() {
+  for (const sel of [$("library-switcher"), $("library-manager-select")]) {
+    if (!sel) continue;
+    sel.innerHTML = "";
+    libraries.forEach((lib) => {
+      const opt = document.createElement("option");
+      opt.value = lib.id;
+      opt.textContent = lib.name;
+      opt.selected = lib.id === activeLibraryId;
+      sel.appendChild(opt);
+    });
+  }
+}
+
+async function switchLibrary(id) {
+  if (!libraries.some((l) => l.id === id)) return;
+  await invoke("stop_audio").catch(() => {});
+  isPlaying = false;
+  stopPolling();
+  activeLibraryId = id;
+  persistLibrariesMeta();
+  await invoke("set_active_library", { id }).catch(() => {});
+  tracks = [];
+  ratings = {};
+  playCounts = {};
+  playlists = [];
+  recentPaths = [];
+  upNextQueue = [];
+  currentIndex = -1;
+  preQueuedIndex = -1;
+  activeGroupFilter = null;
+  currentView = "All songs";
+  renderLibrarySelectors();
+  await restoreLibrary();
+  renderQueueDrawer();
+  renderAll();
+}
+
+$("library-switcher")?.addEventListener("change", (e) => switchLibrary(e.target.value));
+$("library-new-btn")?.addEventListener("click", () => {
+  const name = prompt("New library name (e.g. Lossless, DJ Crates):");
+  if (!name || !name.trim()) return;
+  const id = name.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "_") + "_" + Date.now().toString().slice(-4);
+  libraries.push({ id, name: name.trim() });
+  persistLibrariesMeta();
+  switchLibrary(id);
+});
+$("library-rename-btn")?.addEventListener("click", () => {
+  const targetId = $("library-manager-select")?.value || activeLibraryId;
+  const lib = libraries.find((l) => l.id === targetId);
+  if (!lib) return;
+  const name = prompt("Rename library:", lib.name);
+  if (!name || !name.trim()) return;
+  lib.name = name.trim();
+  persistLibrariesMeta();
+  renderLibrarySelectors();
+});
+$("library-delete-btn")?.addEventListener("click", async () => {
+  const targetId = $("library-manager-select")?.value || activeLibraryId;
+  if (targetId === "main") {
+    alert("Cannot delete the Main Library.");
+    return;
+  }
+  const lib = libraries.find((l) => l.id === targetId);
+  if (!lib || !confirm(`Delete library "${lib.name}"?`)) return;
+  await invoke("delete_library_file", { id: targetId }).catch(() => {});
+  libraries = libraries.filter((l) => l.id !== targetId);
+  persistLibrariesMeta();
+  if (activeLibraryId === targetId) {
+    await switchLibrary("main");
+  } else {
+    renderLibrarySelectors();
+  }
+});
+
+// ListenBrainz & Discord Rich Presence
+let listenBrainzEnabled = (() => {
+  try {
+    return localStorage.getItem("listenbrainz-enabled") === "true";
+  } catch {
+    return false;
+  }
+})();
+let listenBrainzToken = (() => {
+  try {
+    return localStorage.getItem("listenbrainz-token") || "";
+  } catch {
+    return "";
+  }
+})();
+let discordRpcEnabled = (() => {
+  try {
+    return localStorage.getItem("discord-rpc-enabled") === "true";
+  } catch {
+    return false;
+  }
+})();
+let scrobbledCurrentTrack = false;
+
+function syncDiscordPresence(track, playing) {
+  invoke("update_discord_presence", {
+    enabled: discordRpcEnabled,
+    title: track ? trackTitle(track) : null,
+    artist: track ? trackArtist(track) : null,
+    album: track?.album || null,
+    isPlaying: Boolean(playing),
+  }).catch(() => {});
+}
+
+if ($("listenbrainz-toggle")) $("listenbrainz-toggle").checked = listenBrainzEnabled;
+if ($("listenbrainz-token")) $("listenbrainz-token").value = listenBrainzToken;
+if ($("discord-rpc-toggle")) $("discord-rpc-toggle").checked = discordRpcEnabled;
+
+$("listenbrainz-toggle")?.addEventListener("change", (e) => {
+  listenBrainzEnabled = Boolean(e.target.checked);
+  try {
+    localStorage.setItem("listenbrainz-enabled", String(listenBrainzEnabled));
+  } catch {}
+});
+$("listenbrainz-token")?.addEventListener("input", (e) => {
+  listenBrainzToken = e.target.value.trim();
+  try {
+    localStorage.setItem("listenbrainz-token", listenBrainzToken);
+  } catch {}
+});
+$("discord-rpc-toggle")?.addEventListener("change", (e) => {
+  discordRpcEnabled = Boolean(e.target.checked);
+  try {
+    localStorage.setItem("discord-rpc-enabled", String(discordRpcEnabled));
+  } catch {}
+  syncDiscordPresence(currentIndex >= 0 ? tracks[currentIndex] : null, isPlaying);
+});
+
+// Custom DSP Effect Chain (Stereo Width & Soft Limiter)
+let dspStereoWidth = (() => {
+  try {
+    const n = Number(localStorage.getItem("dsp-stereo-width"));
+    return Number.isFinite(n) && n >= 0 && n <= 200 ? n : 100;
+  } catch {
+    return 100;
+  }
+})();
+let dspSoftLimiter = (() => {
+  try {
+    return localStorage.getItem("dsp-soft-limiter") === "true";
+  } catch {
+    return false;
+  }
+})();
+
+function syncDspEffectsUI() {
+  const w = $("dsp-stereo-width");
+  const wVal = $("dsp-stereo-width-val");
+  if (w && wVal) {
+    w.value = String(dspStereoWidth);
+    wVal.textContent = `${dspStereoWidth}%`;
+    syncSliderVars(w);
+  }
+  const lim = $("dsp-soft-limiter");
+  if (lim) lim.checked = dspSoftLimiter;
+}
+
+function applyDspEffects() {
+  invoke("set_dsp_effects", {
+    stereoWidth: dspStereoWidth / 100,
+    softLimiter: dspSoftLimiter,
+  }).catch(() => {});
+}
+
+$("dsp-stereo-width")?.addEventListener("input", (e) => {
+  dspStereoWidth = Math.max(0, Math.min(200, Number(e.target.value) || 100));
+  syncDspEffectsUI();
+  applyDspEffects();
+  try {
+    localStorage.setItem("dsp-stereo-width", String(dspStereoWidth));
+  } catch {}
+});
+$("dsp-soft-limiter")?.addEventListener("change", (e) => {
+  dspSoftLimiter = Boolean(e.target.checked);
+  applyDspEffects();
+  try {
+    localStorage.setItem("dsp-soft-limiter", String(dspSoftLimiter));
+  } catch {}
+});
+$("dsp-effect-preset")?.addEventListener("change", (e) => {
+  const preset = e.target.value;
+  if (preset === "clean") {
+    dspStereoWidth = 100;
+    dspSoftLimiter = false;
+  } else if (preset === "wide") {
+    dspStereoWidth = 145;
+    dspSoftLimiter = true;
+  } else if (preset === "warm") {
+    dspStereoWidth = 115;
+    dspSoftLimiter = true;
+  } else if (preset === "mono") {
+    dspStereoWidth = 0;
+    dspSoftLimiter = false;
+  }
+  syncDspEffectsUI();
+  applyDspEffects();
+  try {
+    localStorage.setItem("dsp-stereo-width", String(dspStereoWidth));
+    localStorage.setItem("dsp-soft-limiter", String(dspSoftLimiter));
+  } catch {}
+});
+
+renderLibrarySelectors();
+syncDspEffectsUI();
+applyDspEffects();
 loadCustomVisualizers();
 renderQueueDrawer();
 applySystemVolumeSyncSetting(systemVolumeSync);
@@ -4022,12 +4278,16 @@ try {
   const savedDev = localStorage.getItem("audio-device");
   if (savedDev) invoke("set_audio_device", { deviceName: savedDev }).catch(() => {});
   const savedBackupDir = localStorage.getItem("backup-dir");
+  const initLib = () =>
+    invoke("set_active_library", { id: activeLibraryId })
+      .catch(() => {})
+      .finally(() => restoreLibrary().then(onLibraryReady));
   if (savedBackupDir) {
     invoke("set_backup_dir", { path: savedBackupDir })
       .catch(() => {})
-      .finally(() => restoreLibrary().then(onLibraryReady));
+      .finally(initLib);
   } else {
-    restoreLibrary().then(onLibraryReady);
+    initLib();
   }
 } catch {
   restoreLibrary().then(onLibraryReady);
