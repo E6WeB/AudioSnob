@@ -59,9 +59,9 @@
 | --- | --- |
 | ![Y2K Chrome Deck](screenshots/stereo-y2k.png) | ![Vinyl Villain 666](screenshots/stereo-villain.png) |
 
-| Audiophile Lab Coat | |
+| Audiophile Lab Coat | Silver-Face Overcompensator |
 | --- | --- |
-| ![Audiophile Lab Coat](screenshots/stereo-lab.png) | |
+| ![Audiophile Lab Coat](screenshots/stereo-lab.png) | ![Silver-Face Overcompensator](screenshots/stereo-silver.png) |
 
 ## Keyboard Shortcuts
 

@@ -883,6 +883,8 @@ function updateNowPlayingUI() {
     const badge = document.querySelector(".stereo-vfd-badge");
     if (badge) badge.textContent = dspStereoWidth === 0 ? "MONO" : "STEREO";
     if ($("stereo-play")) $("stereo-play").textContent = "▶";
+    if ($("amp-pilot-led")) $("amp-pilot-led").classList.remove("lit");
+    if ($("amp-sw-power")) $("amp-sw-power").classList.remove("on");
     invoke("set_tray_tooltip", { text: "AudioSnob" }).catch(() => {});
     syncDiscordPresence(null, false);
     return;
@@ -935,6 +937,8 @@ function updateNowPlayingUI() {
     badge.textContent = fmt ? `${fmt} • ${chMode}` : chMode;
   }
   if ($("stereo-play")) $("stereo-play").textContent = playGlyph;
+  if ($("amp-pilot-led")) $("amp-pilot-led").classList.toggle("lit", isPlaying);
+  if ($("amp-sw-power")) $("amp-sw-power").classList.toggle("on", isPlaying);
   invoke("set_tray_tooltip", { text: `AudioSnob — ${artist} - ${title}` }).catch(() => {});
   syncDiscordPresence(track, isPlaying);
 }
@@ -1923,6 +1927,12 @@ function syncVolumeUI(pct, muted = false) {
   }
   $("volume-pct").textContent = `${displayPct}%`;
   if ($("stereo-vol-val")) $("stereo-vol-val").textContent = `${displayPct}%`;
+  const ampVolKnob = $("amp-knob-volume");
+  if (ampVolKnob) {
+    const deg = -135 + (displayPct / 100) * 270;
+    ampVolKnob.querySelector(".amp-knob-cap")?.style.setProperty("--knob-deg", `${deg.toFixed(1)}deg`);
+    ampVolKnob.setAttribute("aria-valuenow", String(displayPct));
+  }
   const icon = displayPct === 0 ? "🔇" : displayPct < 40 ? "🔉" : "🔊";
   $("mute-btn").textContent = icon;
   $("mini-mute").textContent = icon;
@@ -2089,6 +2099,16 @@ const STEREO_UX_DESIGNS = [
     previewImg: "/stereo-lab.png",
     orderLabels: ["CASSETTE DECK", "VISUALIZER", "DUAL VU METERS"],
     colors: ["#d8e1ea", "#0ea5e9", "#ffffff"],
+  },
+  {
+    id: "silver-sa7800",
+    name: "Silver-Face Overcompensator",
+    desc: "Brushed aluminum SA-7800 rig with Fluoroscan blue VFD amp, cassette, and dual VU.",
+    modelTag: "SA-7800 BRUSHED ALUMINUM • FLUOROSCAN",
+    themeId: "silver-studio",
+    previewImg: "/stereo-silver.png",
+    orderLabels: ["VISUALIZER", "INTEGRATED AMP", "CASSETTE DECK", "DUAL VU METERS"],
+    colors: ["#cfd4dc", "#38bdf8", "#1c2026"],
   },
 ];
 
@@ -3044,6 +3064,7 @@ function drawMiniEq() {
     const avgR = eqRightBars.reduce((a, b) => a + b, 0) / eqRightBars.length;
     drawAnalogVuMeter($("stereo-vu-left"), Math.min(1, avgL * 1.45), vuInk, vuNeedle);
     drawAnalogVuMeter($("stereo-vu-right"), Math.min(1, avgR * 1.45), vuInk, vuNeedle);
+    drawAmpFluoroscanVfd($("stereo-amp-vfd"), Math.min(1, avgL * 1.55), Math.min(1, avgR * 1.55));
   }
   miniEqRaf = requestAnimationFrame(drawMiniEq);
 }
@@ -3188,9 +3209,220 @@ $("mini-player-shell").addEventListener("mousedown", (e) => {
 });
 $("stereo-player-shell")?.addEventListener("mousedown", (e) => {
   if (e.button !== 0) return;
-  if (e.target.closest("button, input, select, a, label")) return;
+  if (e.target.closest("button, input, select, a, label, .amp-knob")) return;
   invoke("start_drag").catch(() => {});
 });
+
+function drawAmpFluoroscanVfd(canvas, levelL, levelR) {
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Smoked VFD glass background
+  ctx.fillStyle = "#040912";
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle top header label
+  ctx.font = "bold 8px monospace";
+  ctx.fillStyle = "rgba(125, 211, 252, 0.85)";
+  ctx.fillText("FLUOROSCAN", 10, 11);
+  ctx.fillStyle = "rgba(56, 189, 248, 0.65)";
+  ctx.fillText("POWER METER", 162, 11);
+
+  const segCount = 22;
+  const barX = 28;
+  const barW = w - 38;
+  const segW = Math.floor(barW / segCount) - 2;
+  const stepX = Math.floor(barW / segCount);
+
+  const drawChannel = (y, label, lvl) => {
+    ctx.font = "bold 9px monospace";
+    ctx.fillStyle = "#7dd3fc";
+    ctx.fillText(label, 10, y + 8);
+    const active = Math.round((isPlaying ? lvl : 0) * segCount);
+    for (let i = 0; i < segCount; i++) {
+      const lit = i < active;
+      const isPeak = i >= 18;
+      if (lit) {
+        ctx.fillStyle = isPeak ? "#38bdf8" : "#7dd3fc";
+        ctx.shadowColor = isPeak ? "#0ea5e9" : "#38bdf8";
+        ctx.shadowBlur = 6;
+      } else {
+        ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
+        ctx.shadowBlur = 0;
+      }
+      ctx.fillRect(barX + i * stepX, y, segW, 8);
+    }
+    ctx.shadowBlur = 0;
+  };
+
+  drawChannel(16, "L", levelL);
+  drawChannel(42, "R", levelR);
+
+  // Middle W (8 ohm) scale
+  ctx.font = "7.5px monospace";
+  ctx.fillStyle = "rgba(125, 211, 252, 0.78)";
+  ctx.fillText("W(8Ω)", 4, 34);
+  const marks = ["0.001", "0.01", "0.1", "1", "10", "60"];
+  marks.forEach((m, idx) => {
+    const mx = barX + (idx / (marks.length - 1)) * (barW - 18);
+    ctx.fillText(m, mx, 34);
+  });
+}
+
+(function initAmpControls() {
+  let ampLoudness = false;
+  let ampMuting = false;
+  let ampPreMuteVol = 85;
+  let ampBassDb = 0;
+  let ampTrebleDb = 0;
+
+  const setKnobDeg = (el, val, min, max) => {
+    if (!el) return;
+    const ratio = (val - min) / (max - min);
+    const deg = -135 + ratio * 270;
+    el.querySelector(".amp-knob-cap")?.style.setProperty("--knob-deg", `${deg.toFixed(1)}deg`);
+    el.setAttribute("aria-valuenow", String(Math.round(val)));
+  };
+
+  const applyToneToEq = () => {
+    const loudLow = ampLoudness ? 3.5 : 0;
+    const loudHigh = ampLoudness ? 3.0 : 0;
+    dspEqGains[0] = Math.max(-12, Math.min(12, ampBassDb + loudLow));
+    dspEqGains[1] = Math.max(-12, Math.min(12, ampBassDb * 0.8 + loudLow * 0.7));
+    dspEqGains[2] = Math.max(-12, Math.min(12, ampBassDb * 0.45));
+    dspEqGains[7] = Math.max(-12, Math.min(12, ampTrebleDb * 0.5));
+    dspEqGains[8] = Math.max(-12, Math.min(12, ampTrebleDb * 0.8 + loudHigh * 0.7));
+    dspEqGains[9] = Math.max(-12, Math.min(12, ampTrebleDb + loudHigh));
+    if (!dspEqEnabled && (ampLoudness || ampBassDb !== 0 || ampTrebleDb !== 0)) {
+      dspEqEnabled = true;
+      if ($("dsp-eq-toggle")) $("dsp-eq-toggle").checked = true;
+      $("amp-sw-tone")?.classList.add("on");
+    }
+    renderDspEqRack();
+    applyDspEq();
+  };
+
+  const bindRotaryKnob = (el, getVal, setVal, min, max, step = 1, onReset = null) => {
+    if (!el) return;
+    setKnobDeg(el, getVal(), min, max);
+    el.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const startY = e.clientY;
+      const startVal = getVal();
+      const onMove = (ev) => {
+        const dy = startY - ev.clientY;
+        const next = Math.max(min, Math.min(max, startVal + (dy / 120) * (max - min)));
+        const snapped = Math.round(next / step) * step;
+        setVal(snapped);
+        setKnobDeg(el, snapped, min, max);
+      };
+      const onUp = () => {
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+      };
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+    });
+    el.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const dir = e.deltaY < 0 ? 1 : -1;
+      const next = Math.max(min, Math.min(max, getVal() + dir * step * 2));
+      setVal(next);
+      setKnobDeg(el, next, min, max);
+    }, { passive: false });
+    if (onReset) {
+      el.addEventListener("dblclick", (e) => {
+        e.stopPropagation();
+        onReset();
+        setKnobDeg(el, getVal(), min, max);
+      });
+    }
+  };
+
+  bindRotaryKnob(
+    $("amp-knob-volume"),
+    () => Number($("volume-slider")?.value || 85),
+    (v) => {
+      ampMuting = false;
+      $("amp-sw-muting")?.classList.remove("on");
+      applyVolume(v);
+    },
+    0,
+    100,
+    1
+  );
+
+  bindRotaryKnob(
+    $("amp-knob-bass"),
+    () => ampBassDb,
+    (v) => {
+      ampBassDb = v;
+      if ($("amp-bass-val")) $("amp-bass-val").textContent = `${v > 0 ? "+" : ""}${v} dB`;
+      applyToneToEq();
+    },
+    -12,
+    12,
+    1,
+    () => {
+      ampBassDb = 0;
+      if ($("amp-bass-val")) $("amp-bass-val").textContent = "0 dB";
+      applyToneToEq();
+    }
+  );
+
+  bindRotaryKnob(
+    $("amp-knob-treble"),
+    () => ampTrebleDb,
+    (v) => {
+      ampTrebleDb = v;
+      if ($("amp-treble-val")) $("amp-treble-val").textContent = `${v > 0 ? "+" : ""}${v} dB`;
+      applyToneToEq();
+    },
+    -12,
+    12,
+    1,
+    () => {
+      ampTrebleDb = 0;
+      if ($("amp-treble-val")) $("amp-treble-val").textContent = "0 dB";
+      applyToneToEq();
+    }
+  );
+
+  $("amp-sw-power")?.addEventListener("click", () => $("play-pause")?.click());
+
+  $("amp-sw-loudness")?.addEventListener("click", (e) => {
+    ampLoudness = !ampLoudness;
+    e.currentTarget.classList.toggle("on", ampLoudness);
+    e.currentTarget.setAttribute("aria-pressed", String(ampLoudness));
+    applyToneToEq();
+  });
+
+  $("amp-sw-tone")?.addEventListener("click", (e) => {
+    dspEqEnabled = !dspEqEnabled;
+    e.currentTarget.classList.toggle("on", dspEqEnabled);
+    e.currentTarget.setAttribute("aria-pressed", String(dspEqEnabled));
+    if ($("dsp-eq-toggle")) $("dsp-eq-toggle").checked = dspEqEnabled;
+    applyDspEq();
+  });
+
+  $("amp-sw-muting")?.addEventListener("click", (e) => {
+    ampMuting = !ampMuting;
+    e.currentTarget.classList.toggle("on", ampMuting);
+    e.currentTarget.setAttribute("aria-pressed", String(ampMuting));
+    if (ampMuting) {
+      ampPreMuteVol = Number($("volume-slider")?.value || 85);
+      applyVolume(Math.max(5, Math.round(ampPreMuteVol * 0.2)));
+    } else {
+      applyVolume(ampPreMuteVol);
+    }
+  });
+})();
 
 function setSidebarCollapsed(collapsed) {
   sidebarCollapsed = collapsed;

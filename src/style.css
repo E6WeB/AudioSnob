@@ -3712,6 +3712,261 @@ body.stereo-mode .stereo-shell:active {
 .stereo-top-viz { order: 1; }
 .stereo-mid-cassette { order: 2; }
 .stereo-bot-vu { order: 3; }
+.stereo-amp-unit { order: 4; }
+
+/* Skin 9: Silver-Face Overcompensator (SA-7800 Brushed Aluminum) */
+[data-stereo-ux="silver-sa7800"] .stereo-rack {
+  background: linear-gradient(90deg, #3b3e45 0%, #23262b 12px, #121417 12px, #121417 calc(100% - 12px), #23262b calc(100% - 12px), #3b3e45 100%);
+  border-color: #6b7280;
+  padding: 10px 20px;
+}
+[data-stereo-ux="silver-sa7800"] .stereo-unit {
+  --stereo-face: linear-gradient(180deg, #e5e8ec 0%, #cfd4dc 48%, #bcc3cd 100%);
+  --stereo-border: #8b939e;
+  --stereo-text: #1c2026;
+  --stereo-muted: #4b5563;
+  --stereo-vfd-bg: #050b14;
+  --stereo-vfd-fg: #38bdf8;
+  --stereo-vfd-accent: #7dd3fc;
+  --stereo-btn-bg: linear-gradient(180deg, #f3f5f8 0%, #c8cfd8 100%);
+  --stereo-btn-border: #8d95a0;
+  --stereo-vu-bg: #f4f1e6;
+  --stereo-vu-ink: #1e242c;
+  --stereo-vu-needle: #dc2626;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.16) 0px, rgba(255,255,255,0.16) 1px, rgba(0,0,0,0.03) 1px, rgba(0,0,0,0.03) 2px),
+    var(--stereo-face);
+}
+[data-stereo-ux="silver-sa7800"] .stereo-top-viz { order: 1; }
+[data-stereo-ux="silver-sa7800"] .stereo-amp-unit { order: 2; }
+[data-stereo-ux="silver-sa7800"] .stereo-mid-cassette { order: 3; }
+[data-stereo-ux="silver-sa7800"] .stereo-bot-vu { order: 4; }
+
+/* Integrated Amplifier 4th Unit (SA-7800 Realism) */
+.stereo-amp-unit {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 16px;
+  position: relative;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, rgba(0,0,0,0.04) 1px, rgba(0,0,0,0.04) 2px),
+    var(--stereo-face);
+}
+
+.amp-left-cluster,
+.amp-center-cluster,
+.amp-right-cluster {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.amp-center-cluster {
+  justify-content: center;
+  gap: 18px;
+}
+
+.amp-switch-col,
+.amp-knob-col,
+.amp-phones-jack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  user-select: none;
+}
+
+.amp-label {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  color: var(--stereo-text);
+  opacity: 0.9;
+}
+
+.amp-sub-label {
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--stereo-muted);
+  min-height: 10px;
+}
+
+.amp-pilot-led {
+  width: 8px;
+  height: 5px;
+  border-radius: 1px;
+  background: #3d1812;
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
+  margin-bottom: 1px;
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.amp-pilot-led.lit {
+  background: #ff5722;
+  box-shadow: 0 0 8px #ff5722, 0 0 14px rgba(255, 87, 34, 0.65);
+}
+
+/* Machined 1/4" PHONES Jack */
+.amp-jack-ring {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, #08090c 0%, #08090c 42%, #9aa3b0 45%, #e5e9f0 64%, #6a727e 82%, #2c3038 100%);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  margin-top: 2px;
+}
+
+/* Recessed Fluoroscan Blue VFD Window */
+.amp-vfd-bezel {
+  padding: 4px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #9fa7b3 0%, #e4e8ee 30%, #7d8591 100%);
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.5),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+#stereo-amp-vfd {
+  display: block;
+  width: 236px;
+  height: 58px;
+  border-radius: 2px;
+  background: #040912;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+/* 3D Chrome Bat-Handle Toggle Switches */
+.amp-toggle-sw {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.amp-toggle-slot {
+  width: 14px;
+  height: 30px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #1b1e24 0%, #3a404a 50%, #1b1e24 100%);
+  border: 1px solid rgba(0, 0, 0, 0.65);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.25);
+  position: relative;
+  display: block;
+}
+
+.amp-toggle-lever {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 9px;
+  height: 12px;
+  border-radius: 3px;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(135deg, #ffffff 0%, #c6cdd7 48%, #6d7582 100%);
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.85);
+  transition: top 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
+}
+
+.amp-toggle-sw.on .amp-toggle-lever {
+  top: 30%;
+  box-shadow: 0 5px 5px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+
+/* Machined Aluminum Rotary Knobs */
+.amp-vol-well {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  padding: 6px;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.55) 60%, rgba(255, 255, 255, 0.25) 100%);
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 255, 255, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.amp-knob {
+  --knob-deg: 0deg;
+  border-radius: 50%;
+  cursor: ns-resize;
+  position: relative;
+  background: conic-gradient(
+    from 25deg,
+    #8c94a0 0deg,
+    #f1f4f8 48deg,
+    #7f8794 95deg,
+    #e2e6ec 155deg,
+    #6d7582 215deg,
+    #eef1f6 285deg,
+    #8c94a0 360deg
+  );
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  box-shadow:
+    0 5px 10px rgba(0, 0, 0, 0.55),
+    0 2px 3px rgba(0, 0, 0, 0.4),
+    inset 0 1px 1px rgba(255, 255, 255, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.amp-knob-sm {
+  width: 36px;
+  height: 36px;
+}
+
+.amp-knob-lg {
+  width: 60px;
+  height: 60px;
+}
+
+.amp-knob-cap {
+  width: 82%;
+  height: 82%;
+  border-radius: 50%;
+  transform: rotate(var(--knob-deg));
+  background: conic-gradient(
+    from 10deg,
+    #b6bec8 0deg,
+    #f8fafc 60deg,
+    #9ca4b0 130deg,
+    #ebeff5 210deg,
+    #8f97a3 290deg,
+    #b6bec8 360deg
+  );
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.75), 0 1px 2px rgba(0, 0, 0, 0.35);
+  position: relative;
+}
+
+.amp-knob-pointer {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 2.5px;
+  height: 8px;
+  border-radius: 1px;
+  transform: translateX(-50%);
+  background: #1f242c;
+  box-shadow: 0 0 1px rgba(255, 255, 255, 0.6);
+}
+
+.amp-knob-lg .amp-knob-pointer {
+  top: 5px;
+  width: 3px;
+  height: 12px;
+}
 
 /* Trust Fund Champagne: Cassette -> Visualizer -> VU */
 [data-stereo-ux="champagne-pioneer"] .stereo-mid-cassette { order: 1; }

@@ -568,7 +568,7 @@
                 A modern Windows music player for people who have standards. Your music, your library, your rules. No subscriptions. No nonsense.
               </p>
               <div class="about-list">
-                <div class="about-row"><span>Version</span><strong>1.0.27</strong></div>
+                <div class="about-row"><span>Version</span><strong>1.0.28</strong></div>
                 <div class="about-row"><span>Engine</span><strong>Tauri 2 · Rust · Rodio · Lofty</strong></div>
                 <div class="about-row"><span>Supported Formats</span><strong>MP3, FLAC, WAV, AAC, OGG, M4A</strong></div>
                 <div class="about-row"><span>Library Storage</span><strong>Local AppData (library.json)</strong></div>
@@ -759,6 +759,79 @@
           <div class="stereo-vu-box">
             <div class="stereo-vu-label">RIGHT POWER (dB)</div>
             <canvas id="stereo-vu-right" width="340" height="114"></canvas>
+          </div>
+        </section>
+
+        <!-- 4th Unit: Integrated Amplifier (SA-7800 Inspired) -->
+        <section class="stereo-unit stereo-amp-unit" id="stereo-amp-unit" aria-label="Integrated Amplifier">
+          <div class="amp-left-cluster">
+            <div class="amp-switch-col">
+              <span class="amp-label">POWER</span>
+              <span class="amp-pilot-led" id="amp-pilot-led" aria-hidden="true"></span>
+              <button type="button" class="amp-toggle-sw on" id="amp-sw-power" title="Play / Pause" aria-label="Amplifier Power / Play Pause">
+                <span class="amp-toggle-slot"><span class="amp-toggle-lever"></span></span>
+              </button>
+              <span class="amp-sub-label">ON</span>
+            </div>
+            <div class="amp-phones-jack" title="PHONES">
+              <span class="amp-label">PHONES</span>
+              <span class="amp-jack-ring"></span>
+            </div>
+            <div class="amp-vfd-bezel">
+              <canvas id="stereo-amp-vfd" width="236" height="58"></canvas>
+            </div>
+          </div>
+
+          <div class="amp-center-cluster">
+            <div class="amp-switch-col">
+              <span class="amp-label">LOUDNESS</span>
+              <span class="amp-sub-label">OFF</span>
+              <button type="button" class="amp-toggle-sw" id="amp-sw-loudness" title="Loudness Contour (+Bass/+Treble)" aria-pressed="false">
+                <span class="amp-toggle-slot"><span class="amp-toggle-lever"></span></span>
+              </button>
+              <span class="amp-sub-label">ON</span>
+            </div>
+            <div class="amp-switch-col">
+              <span class="amp-label">TONE</span>
+              <span class="amp-sub-label">OFF</span>
+              <button type="button" class="amp-toggle-sw on" id="amp-sw-tone" title="Toggle 10-Band EQ" aria-pressed="true">
+                <span class="amp-toggle-slot"><span class="amp-toggle-lever"></span></span>
+              </button>
+              <span class="amp-sub-label">ON</span>
+            </div>
+            <div class="amp-knob-col">
+              <span class="amp-label">BASS</span>
+              <div class="amp-knob amp-knob-sm" id="amp-knob-bass" role="slider" tabindex="0" aria-label="Bass tone" aria-valuemin="-12" aria-valuemax="12" aria-valuenow="0" title="Drag or scroll to adjust Bass (double-click to reset)">
+                <div class="amp-knob-cap"><span class="amp-knob-pointer"></span></div>
+              </div>
+              <span class="amp-sub-label" id="amp-bass-val">0 dB</span>
+            </div>
+            <div class="amp-knob-col">
+              <span class="amp-label">TREBLE</span>
+              <div class="amp-knob amp-knob-sm" id="amp-knob-treble" role="slider" tabindex="0" aria-label="Treble tone" aria-valuemin="-12" aria-valuemax="12" aria-valuenow="0" title="Drag or scroll to adjust Treble (double-click to reset)">
+                <div class="amp-knob-cap"><span class="amp-knob-pointer"></span></div>
+              </div>
+              <span class="amp-sub-label" id="amp-treble-val">0 dB</span>
+            </div>
+            <div class="amp-switch-col">
+              <span class="amp-label">MUTING</span>
+              <span class="amp-sub-label">OFF</span>
+              <button type="button" class="amp-toggle-sw" id="amp-sw-muting" title="Muting (-20dB / Mute)" aria-pressed="false">
+                <span class="amp-toggle-slot"><span class="amp-toggle-lever"></span></span>
+              </button>
+              <span class="amp-sub-label">-20dB</span>
+            </div>
+          </div>
+
+          <div class="amp-right-cluster">
+            <div class="amp-knob-col amp-vol-col">
+              <span class="amp-label">VOLUME</span>
+              <div class="amp-vol-well">
+                <div class="amp-knob amp-knob-lg" id="amp-knob-volume" role="slider" tabindex="0" aria-label="Master Volume Knob" aria-valuemin="0" aria-valuemax="100" aria-valuenow="85" title="Drag or scroll to adjust Volume">
+                  <div class="amp-knob-cap"><span class="amp-knob-pointer"></span></div>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </div>

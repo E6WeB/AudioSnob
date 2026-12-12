@@ -1879,11 +1879,11 @@ fn set_stereo_mode(enabled: bool, window: WebviewWindow) -> Result<(), String> {
     if enabled {
         let _ = window.unmaximize();
         window
-            .set_min_size(Some(Size::Logical(LogicalSize::new(720.0, 520.0))))
+            .set_min_size(Some(Size::Logical(LogicalSize::new(720.0, 640.0))))
             .map_err(|e| e.to_string())?;
         window.set_decorations(false).map_err(|e| e.to_string())?;
         window
-            .set_size(Size::Logical(LogicalSize::new(820.0, 695.0)))
+            .set_size(Size::Logical(LogicalSize::new(820.0, 825.0)))
             .map_err(|e| e.to_string())?;
         window.set_resizable(false).map_err(|e| e.to_string())?;
     } else {
