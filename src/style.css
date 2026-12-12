@@ -1210,6 +1210,10 @@ body.sidebar-collapsed .sidebar {
   row-gap: 14px;
 }
 
+.detail-drawer[hidden] {
+  display: none;
+}
+
 .bottom-resizer {
   position: absolute;
   top: -3px;
@@ -1918,9 +1922,23 @@ body.sidebar-collapsed .sidebar {
   display: none;
 }
 
+.help-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.help-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
 .help-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px;
 }
 
@@ -1942,6 +1960,18 @@ body.sidebar-collapsed .sidebar {
   font-size: 12px;
   line-height: 1.5;
   color: var(--text-muted);
+}
+
+.help-steps {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.help-steps li + li {
+  margin-top: 4px;
 }
 
 .about-list {
@@ -2100,10 +2130,9 @@ body.sidebar-collapsed .sidebar {
 }
 
 .shortcut-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 8px;
-  max-width: 420px;
 }
 
 .shortcut-row {

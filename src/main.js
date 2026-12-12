@@ -2147,37 +2147,6 @@ function renderStereoUxDesigns() {
   });
 }
 
-function renderStereoEqRack() {
-  const rack = $("stereo-eq-rack");
-  if (!rack) return;
-  rack.innerHTML = "";
-  if ($("stereo-eq-toggle")) $("stereo-eq-toggle").checked = dspEqEnabled;
-  DSP_EQ_FREQS.forEach((label, idx) => {
-    const col = document.createElement("div");
-    col.className = "stereo-eq-col";
-    const slider = document.createElement("input");
-    slider.type = "range";
-    slider.min = "-12";
-    slider.max = "12";
-    slider.step = "0.5";
-    slider.value = String(dspEqGains[idx] || 0);
-    slider.ariaLabel = `Stereo EQ ${label}`;
-    slider.addEventListener("input", () => {
-      dspEqGains[idx] = Number(slider.value) || 0;
-      if (!dspEqEnabled) dspEqEnabled = true;
-      if ($("stereo-eq-toggle")) $("stereo-eq-toggle").checked = true;
-      renderDspEqRack();
-      applyDspEq();
-    });
-    const freq = document.createElement("span");
-    freq.className = "stereo-eq-freq";
-    freq.textContent = label;
-    col.appendChild(slider);
-    col.appendChild(freq);
-    rack.appendChild(col);
-  });
-}
-
 async function setStereoMode(enabled) {
   if (enabled && !STEREO_UX_DESIGNS.some((d) => d.id === stereoUxDesign)) {
     stereoUxDesign = STEREO_UX_DESIGNS[0].id;
@@ -2192,7 +2161,6 @@ async function setStereoMode(enabled) {
   document.body.classList.toggle("stereo-mode", isStereoMode);
   if (isStereoMode) {
     syncStereoButtonsVisibility();
-    renderStereoEqRack();
     updateNowPlayingUI();
     syncVolumeUI(Number($("volume-slider")?.value || 85), false);
     if ($("stereo-shuffle")) $("stereo-shuffle").classList.toggle("active", shuffleOn);
@@ -2914,8 +2882,8 @@ function drawAnalogVuMeter(canvas, level, inkColor, needleColor) {
   ctx.clearRect(0, 0, w, h);
 
   const cx = w / 2;
-  const cy = h + 22;
-  const radius = h + 4;
+  const cy = h - 4;
+  const arcR = h - 28;
   const startAng = Math.PI * 1.24;
   const endAng = Math.PI * 1.76;
   const span = endAng - startAng;
@@ -2941,7 +2909,7 @@ function drawAnalogVuMeter(canvas, level, inkColor, needleColor) {
   ctx.lineWidth = 0.8;
   ctx.stroke();
 
-  // Main black arc (-20 to 0 dB) & red overload arc (0 to +3 dB)
+  // Main arc (-20 to 0 dB) & red overload arc (0 to +3 dB)
   const zeroRatio = 0.72;
   const zeroAng = startAng + span * zeroRatio;
 
@@ -2949,14 +2917,14 @@ function drawAnalogVuMeter(canvas, level, inkColor, needleColor) {
   ctx.lineWidth = 1.6;
   ctx.globalAlpha = 0.82;
   ctx.beginPath();
-  ctx.arc(cx, cy, radius - 22, startAng, zeroAng);
+  ctx.arc(cx, cy, arcR, startAng, zeroAng);
   ctx.stroke();
 
   ctx.strokeStyle = "#dc2626";
   ctx.lineWidth = 3.5;
   ctx.globalAlpha = 0.92;
   ctx.beginPath();
-  ctx.arc(cx, cy, radius - 22, zeroAng, endAng);
+  ctx.arc(cx, cy, arcR, zeroAng, endAng);
   ctx.stroke();
 
   // dB scale ticks and numbers (-20, -10, -7, -5, -3, -2, -1, 0, +1, +2, +3)
@@ -2979,9 +2947,9 @@ function drawAnalogVuMeter(canvas, level, inkColor, needleColor) {
   ctx.textBaseline = "middle";
   dbMarks.forEach((m) => {
     const a = startAng + span * m.r;
-    const rInner = radius - 22;
-    const rOuter = radius - 14;
-    const rText = radius - 5;
+    const rInner = arcR;
+    const rOuter = arcR + 7;
+    const rText = arcR + 15;
     ctx.strokeStyle = m.red ? "#dc2626" : inkColor;
     ctx.lineWidth = 1.4;
     ctx.globalAlpha = 0.88;
@@ -3006,8 +2974,8 @@ function drawAnalogVuMeter(canvas, level, inkColor, needleColor) {
   ctx.font = "700 8px Segoe UI, sans-serif";
   pctMarks.forEach((p) => {
     const a = startAng + span * p.r;
-    const rDot = radius - 27;
-    const rPct = radius - 35;
+    const rDot = arcR - 5;
+    const rPct = arcR - 13;
     ctx.fillStyle = inkColor;
     ctx.globalAlpha = 0.75;
     ctx.beginPath();
@@ -3016,20 +2984,20 @@ function drawAnalogVuMeter(canvas, level, inkColor, needleColor) {
     ctx.fillText(p.label, cx + Math.cos(a) * rPct, cy + Math.sin(a) * rPct);
   });
 
-  // Swinging needle with subtle shadow and center pivot cap
+  // Swinging needle from the exact pivot center (cx, cy)
   const needleAng = startAng + span * clamped;
   ctx.strokeStyle = needleColor;
   ctx.lineWidth = 2.2;
   ctx.globalAlpha = 0.96;
   ctx.beginPath();
   ctx.moveTo(cx, cy);
-  ctx.lineTo(cx + Math.cos(needleAng) * (radius - 12), cy + Math.sin(needleAng) * (radius - 12));
+  ctx.lineTo(cx + Math.cos(needleAng) * (arcR + 8), cy + Math.sin(needleAng) * (arcR + 8));
   ctx.stroke();
 
   ctx.fillStyle = inkColor;
-  ctx.globalAlpha = 0.85;
+  ctx.globalAlpha = 0.9;
   ctx.beginPath();
-  ctx.arc(cx, h - 2, 5, Math.PI, 0);
+  ctx.arc(cx, cy, 5, Math.PI, 0);
   ctx.fill();
 }
 
@@ -3208,17 +3176,6 @@ $("stereo-eject-close")?.addEventListener("click", () => {
     ejectModalTimer = null;
   }
   $("stereo-eject-dialog")?.close();
-});
-$("stereo-eq-toggle")?.addEventListener("change", (e) => {
-  dspEqEnabled = Boolean(e.target.checked);
-  if ($("dsp-eq-toggle")) $("dsp-eq-toggle").checked = dspEqEnabled;
-  applyDspEq();
-});
-$("stereo-eq-flat")?.addEventListener("click", () => {
-  dspEqGains = new Array(10).fill(0);
-  renderDspEqRack();
-  renderStereoEqRack();
-  applyDspEq();
 });
 $("mini-expand").addEventListener("click", () => setMiniMode(false));
 $("mini-minimize").addEventListener("click", () => invoke("minimize_window").catch(() => {}));

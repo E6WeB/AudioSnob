@@ -483,32 +483,72 @@
           </div>
 
           <div class="settings-panel" role="tabpanel" data-settings-panel="help" hidden>
-            <div class="settings-section">
-              <h2>Keyboard Shortcuts</h2>
-              <p>Use these shortcuts directly or map them to your Stream Deck.</p>
-              <div class="shortcut-list">
-                <div class="shortcut-row"><span>Play / Pause</span><kbd>Space</kbd></div>
-                <div class="shortcut-row"><span>Next / Previous Track</span><kbd>N / P</kbd></div>
-                <div class="shortcut-row"><span>Toggle Shuffle</span><kbd>S</kbd></div>
-                <div class="shortcut-row"><span>Cycle Repeat</span><kbd>R</kbd></div>
-                <div class="shortcut-row"><span>Seek −5s / +5s</span><kbd>← / →</kbd></div>
-                <div class="shortcut-row"><span>Volume +5% / −5%</span><kbd>↑ / ↓</kbd></div>
-                <div class="shortcut-row"><span>Toggle Mini Player</span><kbd>M</kbd></div>
-                <div class="shortcut-row"><span>Toggle Sidebar</span><kbd>B</kbd></div>
-                <div class="shortcut-row"><span>Focus Search</span><kbd>Ctrl + F</kbd></div>
-                <div class="shortcut-row"><span>Global Media Keys</span><kbd>Play / Next / Prev / Stop</kbd></div>
-              </div>
-            </div>
-            <div class="settings-section">
-              <h2>Quick Tips</h2>
-              <div class="help-cards">
-                <div class="help-card">
-                  <strong>Mini Player</strong>
-                  <p>Press <code>M</code> or click <b>▣ Mini</b> to float an always-on-top widget. Grab anywhere on its background to drag it around your screen.</p>
+            <div class="help-grid">
+              <div class="help-column">
+                <div class="settings-section">
+                  <h2>Importing Music &amp; ID3v2.3 Tag Scraping</h2>
+                  <p>Keep your library organized with local folder imports, watched folders, and automatic online ID3v2.3 tag &amp; cover art lookup.</p>
+                  <div class="help-cards">
+                    <div class="help-card">
+                      <strong>1. Import Folders or Files</strong>
+                      <ol class="help-steps">
+                        <li>Click <b>📁 Folder</b> in the top bar to scan a music folder recursively, or <b>＋ Files</b> to pick individual tracks.</li>
+                        <li>You can also drag &amp; drop folders or audio files directly onto the library window.</li>
+                        <li>Add paths under <b>Settings → Watched Folders</b> to auto-import new tracks on startup.</li>
+                      </ol>
+                    </div>
+                    <div class="help-card">
+                      <strong>2. Batch Scrape Missing Tags</strong>
+                      <ol class="help-steps">
+                        <li>Open <b>Settings → Online Tag &amp; Cover Lookup (ID3v2.3)</b>.</li>
+                        <li>Choose a source (<b>Auto</b> checks MusicBrainz, iTunes &amp; Discogs) and click <b>🌐 Update Missing Tags (ID3v2.3)</b>.</li>
+                        <li>Missing Artist, Album, Year, Genre, and Cover Art are written directly into your files as ID3v2.3 tags.</li>
+                      </ol>
+                    </div>
+                    <div class="help-card">
+                      <strong>3. Single-Track Lookup &amp; Edit</strong>
+                      <ol class="help-steps">
+                        <li>Right-click any track in your library and select <b>Edit metadata &amp; cover</b>.</li>
+                        <li>Click <b>🌐 Lookup Online</b> to fetch matching tags and album art, or edit fields manually.</li>
+                        <li>Click <b>Save Tags (ID3v2.3)</b> to embed the changes into the audio file.</li>
+                      </ol>
+                    </div>
+                    <div class="help-card">
+                      <strong>4. Rescan Local Tags</strong>
+                      <p>If you edited files in another tagger, click <b>↻ Scan MP3 tags</b> under <b>Settings → MP3 Tags &amp; Metadata</b> to refresh AudioSnob's library cache and artwork.</p>
+                    </div>
+                  </div>
                 </div>
-                <div class="help-card">
-                  <strong>Music Library</strong>
-                  <p>Click <b>📁 Folder</b> to scan a folder recursively. Your tracks, playlists, and ratings are saved automatically.</p>
+              </div>
+              <div class="help-column">
+                <div class="settings-section">
+                  <h2>Keyboard Shortcuts</h2>
+                  <p>Use these shortcuts directly or map them to your Stream Deck.</p>
+                  <div class="shortcut-list">
+                    <div class="shortcut-row"><span>Play / Pause</span><kbd>Space</kbd></div>
+                    <div class="shortcut-row"><span>Next / Previous Track</span><kbd>N / P</kbd></div>
+                    <div class="shortcut-row"><span>Toggle Shuffle</span><kbd>S</kbd></div>
+                    <div class="shortcut-row"><span>Cycle Repeat</span><kbd>R</kbd></div>
+                    <div class="shortcut-row"><span>Seek −5s / +5s</span><kbd>← / →</kbd></div>
+                    <div class="shortcut-row"><span>Volume +5% / −5%</span><kbd>↑ / ↓</kbd></div>
+                    <div class="shortcut-row"><span>Toggle Mini Player</span><kbd>M</kbd></div>
+                    <div class="shortcut-row"><span>Toggle Sidebar</span><kbd>B</kbd></div>
+                    <div class="shortcut-row"><span>Focus Search</span><kbd>Ctrl + F</kbd></div>
+                    <div class="shortcut-row"><span>Global Media Keys</span><kbd>Play / Next / Prev / Stop</kbd></div>
+                  </div>
+                </div>
+                <div class="settings-section">
+                  <h2>Quick Tips</h2>
+                  <div class="help-cards">
+                    <div class="help-card">
+                      <strong>Mini &amp; Stereo Players</strong>
+                      <p>Press <code>M</code> or click <b>▣ Mini</b> for the turntable widget, or click <b>🎛 Stereo</b> for the hi-fi rack. Drag anywhere on the background to move them.</p>
+                    </div>
+                    <div class="help-card">
+                      <strong>Smart Library &amp; EQ</strong>
+                      <p>Your tracks, playlists, ratings, and 10-band EQ presets are saved automatically in local AppData.</p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -528,7 +568,7 @@
                 A modern Windows music player for people who have standards. Your music, your library, your rules. No subscriptions. No nonsense.
               </p>
               <div class="about-list">
-                <div class="about-row"><span>Version</span><strong>1.0.25</strong></div>
+                <div class="about-row"><span>Version</span><strong>1.0.27</strong></div>
                 <div class="about-row"><span>Engine</span><strong>Tauri 2 · Rust · Rodio · Lofty</strong></div>
                 <div class="about-row"><span>Supported Formats</span><strong>MP3, FLAC, WAV, AAC, OGG, M4A</strong></div>
                 <div class="about-row"><span>Library Storage</span><strong>Local AppData (library.json)</strong></div>

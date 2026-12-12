@@ -99,7 +99,7 @@ impl BiquadBand {
         }
         let a = 10f32.powf(gain_db / 40.0);
         let w0 = 2.0 * std::f32::consts::PI * freq / sample_rate;
-        let alpha = w0.sin() / (2.0 * 1.4142135);
+        let alpha = w0.sin() / (2.0 * std::f32::consts::SQRT_2);
         let cos_w0 = w0.cos();
 
         let b0 = 1.0 + alpha * a;
@@ -397,7 +397,7 @@ fn extract_replay_gain_db(tagged: &lofty::file::TaggedFile) -> Option<f64> {
     for tag in tagged.tags() {
         for key in [ItemKey::ReplayGainTrackGain, ItemKey::ReplayGainAlbumGain] {
             if let Some(val) = tag.get_string(&key) {
-                let num_str = val.trim().split_whitespace().next().unwrap_or("");
+                let num_str = val.split_whitespace().next().unwrap_or("");
                 if let Ok(db) = num_str.parse::<f64>() {
                     if db.is_finite() {
                         return Some(db);
@@ -1064,6 +1064,7 @@ fn set_dsp_effects(stereo_width: f32, soft_limiter: bool, state: State<'_, Audio
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 async fn update_track_metadata(
     path: String,
     title: String,
@@ -1998,7 +1999,7 @@ fn list_custom_visualizers(app: AppHandle) -> Result<Vec<CustomVisualizerFile>, 
             }
         }
     }
-    list.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    list.sort_by_key(|a| a.name.to_lowercase());
     Ok(list)
 }
 
