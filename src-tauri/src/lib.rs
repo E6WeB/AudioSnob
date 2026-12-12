@@ -861,10 +861,31 @@ fn delete_backup(filename: String, app: AppHandle, state: State<'_, AudioState>)
 
 #[tauri::command]
 fn reveal_in_explorer(path: String) -> Result<(), String> {
-    Command::new("explorer")
-        .arg(format!("/select,{path}"))
-        .spawn()
-        .map_err(|e| format!("Cannot open Explorer: {e}"))?;
+    #[cfg(target_os = "windows")]
+    {
+        Command::new("explorer")
+            .arg(format!("/select,{path}"))
+            .spawn()
+            .map_err(|e| format!("Cannot open Explorer: {e}"))?;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        Command::new("open")
+            .args(["-R", &path])
+            .spawn()
+            .map_err(|e| format!("Cannot reveal in Finder: {e}"))?;
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let parent = Path::new(&path)
+            .parent()
+            .map(|p| p.to_path_buf())
+            .unwrap_or_else(|| PathBuf::from(&path));
+        Command::new("xdg-open")
+            .arg(parent)
+            .spawn()
+            .map_err(|e| format!("Cannot open file manager: {e}"))?;
+    }
     Ok(())
 }
 

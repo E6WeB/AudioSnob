@@ -1,0 +1,77 @@
+name: Build macOS (Apple Silicon)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional GitHub Release tag to attach the DMG to (e.g. v1.0.29)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos-arm64:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Rust (aarch64-apple-darwin)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build AudioSnob for Apple Silicon
+        run: npm run tauri build -- --target aarch64-apple-darwin
+
+      - name: Package Apple Silicon DMG & App
+        id: pkg
+        shell: bash
+        run: |
+          DMG_PATH=$(find src-tauri/target/aarch64-apple-darwin/release/bundle/dmg -name "*.dmg" | head -n 1)
+          APP_DIR=$(find src-tauri/target/aarch64-apple-darwin/release/bundle/macos -name "*.app" -maxdepth 1 | head -n 1)
+          echo "dmg_path=$DMG_PATH" >> "$GITHUB_OUTPUT"
+          if [ -n "$APP_DIR" ]; then
+            APP_ZIP="src-tauri/target/aarch64-apple-darwin/release/bundle/macos/AudioSnob_AppleSilicon_app.zip"
+            ditto -c -k --sequesterRsrc --keepParent "$APP_DIR" "$APP_ZIP"
+            echo "app_zip=$APP_ZIP" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload macOS build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AudioSnob-macOS-AppleSilicon
+          path: |
+            src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
+            src-tauri/target/aarch64-apple-darwin/release/bundle/macos/*.zip
+
+      - name: Attach DMG to GitHub Release (if tag or release_tag provided)
+        if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag != '' && inputs.release_tag || github.ref_name }}
+        run: |
+          DMG_PATH="${{ steps.pkg.outputs.dmg_path }}"
+          if [ -n "$DMG_PATH" ] && gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$DMG_PATH" --clobber
+          fi
+
