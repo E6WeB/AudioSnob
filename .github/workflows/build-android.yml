@@ -60,7 +60,7 @@ jobs:
           export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           export NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           npx tauri android init --ci
-          npx tauri android build --apk --target aarch64 -- --no-sign || npx tauri android build --apk --target aarch64
+          npx tauri android build --apk --target aarch64
 
       - name: Sign & package APK
         id: pkg
