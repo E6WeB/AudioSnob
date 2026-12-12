@@ -1,4 +1,4 @@
-# AudioSnob v1.0.20
+# AudioSnob v1.0.24
 
 *Your Music. Your Standards. Your Attitude.* — A modern, lightweight Windows desktop music player built with **Tauri 2**, **Rust**, **Rodio**, **Lofty**, and **Vite**.
 
@@ -43,17 +43,25 @@
 
 ## Splash Intro & Stereo Rack UX Designs
 
-| Vinyl Splash Intro | Technics Dual VU Rack |
+| Vinyl Splash Intro | Snob-A-Tron 9000 |
 | --- | --- |
-| ![Splash Intro](screenshots/splash.png) | ![Technics Dual VU Rack](screenshots/stereo-technics.png) |
+| ![Splash Intro](screenshots/splash.png) | ![Snob-A-Tron 9000](screenshots/stereo-technics.png) |
 
-| Champagne Hi-Fi Deck | Alpine Car Audio |
+| Trust Fund Champagne | 1994 Civic Trunk Rattler |
 | --- | --- |
-| ![Champagne Hi-Fi Deck](screenshots/stereo-champagne.png) | ![Alpine Car Audio](screenshots/stereo-alpine.png) |
+| ![Trust Fund Champagne](screenshots/stereo-champagne.png) | ![1994 Civic Trunk Rattler](screenshots/stereo-alpine.png) |
 
-| Sony Walnut Studio | |
+| Mahogany & Superiority | 70s Basement Disco |
 | --- | --- |
-| ![Sony Walnut Studio](screenshots/stereo-walnut.png) | |
+| ![Mahogany & Superiority](screenshots/stereo-walnut.png) | ![70s Basement Disco](screenshots/stereo-disco.png) |
+
+| Y2K Chrome Deck | Vinyl Villain 666 |
+| --- | --- |
+| ![Y2K Chrome Deck](screenshots/stereo-y2k.png) | ![Vinyl Villain 666](screenshots/stereo-villain.png) |
+
+| Audiophile Lab Coat | |
+| --- | --- |
+| ![Audiophile Lab Coat](screenshots/stereo-lab.png) | |
 
 ## Keyboard Shortcuts
 
@@ -90,4 +98,4 @@ npm run tauri:build
 
 Build outputs:
 - Executable: `src-tauri/target/release/audiosnob.exe`
-- Windows Installer (`.msi`): `src-tauri/target/release/bundle/msi/AudioSnob_1.0.20_x64_en-US.msi`
+- Windows Installer (`.msi`): `src-tauri/target/release/bundle/msi/AudioSnob_1.0.24_x64_en-US.msi`

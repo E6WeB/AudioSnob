@@ -440,6 +440,62 @@
   --scrollbar-thumb: #57453a;
 }
 
+:root[data-theme="disco-tangerine"] {
+  --bg-sidebar: #1c130e;
+  --bg-now: #261a14;
+  --bg-browser: #2e2018;
+  --bg-elevated: #3d2a20;
+  --bg-input: #211712;
+  --border-subtle: #4f3629;
+  --text-primary: #fff2e5;
+  --text-muted: #b89882;
+  --accent: #ff6b2b;
+  --accent-contrast: #1f0a00;
+  --scrollbar-thumb: #5e4132;
+}
+
+:root[data-theme="y2k-cyan"] {
+  --bg-sidebar: #0e1319;
+  --bg-now: #141b24;
+  --bg-browser: #1a232e;
+  --bg-elevated: #24303f;
+  --bg-input: #11171f;
+  --border-subtle: #2f3f52;
+  --text-primary: #e8f6ff;
+  --text-muted: #8aa5bd;
+  --accent: #00e5ff;
+  --accent-contrast: #041d24;
+  --scrollbar-thumb: #394c63;
+}
+
+:root[data-theme="villain-crimson"] {
+  --bg-sidebar: #120b0e;
+  --bg-now: #1a1014;
+  --bg-browser: #211419;
+  --bg-elevated: #2e1b22;
+  --bg-input: #160d11;
+  --border-subtle: #3d242d;
+  --text-primary: #fdeef2;
+  --text-muted: #ad8591;
+  --accent: #ff2e55;
+  --accent-contrast: #ffffff;
+  --scrollbar-thumb: #4f2e3a;
+}
+
+:root[data-theme="lab-silver"] {
+  --bg-sidebar: #d4dde6;
+  --bg-now: #e3eaf1;
+  --bg-browser: #eef3f8;
+  --bg-elevated: #c8d4e0;
+  --bg-input: #dde6ef;
+  --border-subtle: #b7c4d1;
+  --text-primary: #1b242e;
+  --text-muted: #5a6b7c;
+  --accent: #0ea5e9;
+  --accent-contrast: #ffffff;
+  --scrollbar-thumb: #9fb0c2;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -3459,7 +3515,7 @@ body.stereo-mode .stereo-shell:active {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 10px rgba(0, 0, 0, 0.35);
 }
 
-/* Skin 1: Champagne Pioneer / M-Log */
+/* Skin 1: Trust Fund Champagne */
 [data-stereo-ux="champagne-pioneer"] .stereo-rack {
   background: linear-gradient(90deg, #5a351c 0%, #3d2210 14px, #1d1b18 14px, #1d1b18 calc(100% - 14px), #3d2210 calc(100% - 14px), #5a351c 100%);
   padding: 12px 22px;
@@ -3478,7 +3534,7 @@ body.stereo-mode .stereo-shell:active {
   --stereo-vu-ink: #2b2316;
 }
 
-/* Skin 2: Alpine Car Audio */
+/* Skin 2: 1994 Civic Trunk Rattler */
 [data-stereo-ux="alpine-green"] .stereo-rack {
   background: #090b0c;
   border-color: #1f2a24;
@@ -3498,7 +3554,7 @@ body.stereo-mode .stereo-shell:active {
   --stereo-vu-needle: #facc15;
 }
 
-/* Skin 3: Technics Dual VU Rack */
+/* Skin 3: Snob-A-Tron 9000 */
 [data-stereo-ux="technics-vu"] .stereo-rack {
   background: #141619;
   border-color: #2f333a;
@@ -3518,7 +3574,7 @@ body.stereo-mode .stereo-shell:active {
   --stereo-vu-needle: #dc2626;
 }
 
-/* Skin 4: Sony / Walnut Studio */
+/* Skin 4: Mahogany & Superiority */
 [data-stereo-ux="walnut-studio"] .stereo-rack {
   background: linear-gradient(90deg, #693b1e 0%, #43230f 14px, #161414 14px, #161414 calc(100% - 14px), #43230f calc(100% - 14px), #693b1e 100%);
   padding: 12px 22px;
@@ -3536,6 +3592,152 @@ body.stereo-mode .stereo-shell:active {
   --stereo-vu-bg: #0b1624;
   --stereo-vu-ink: #7dd3fc;
   --stereo-vu-needle: #ef4444;
+}
+
+/* Skin 5: 70s Basement Disco */
+[data-stereo-ux="nuclear-orange"] .stereo-rack {
+  background: linear-gradient(90deg, #6b3410 0%, #441f08 12px, #1a120d 12px, #1a120d calc(100% - 12px), #441f08 calc(100% - 12px), #6b3410 100%);
+  padding: 10px 20px;
+}
+[data-stereo-ux="nuclear-orange"] .stereo-unit {
+  --stereo-face: linear-gradient(180deg, #3d2b20 0%, #261912 100%);
+  --stereo-border: #5c4030;
+  --stereo-text: #ffeedb;
+  --stereo-muted: #c29e85;
+  --stereo-vfd-bg: #120a05;
+  --stereo-vfd-fg: #ff6b2b;
+  --stereo-vfd-accent: #fbbf24;
+  --stereo-btn-bg: linear-gradient(180deg, #52392b 0%, #332219 100%);
+  --stereo-btn-border: #73503d;
+  --stereo-vu-bg: #fff1d6;
+  --stereo-vu-ink: #381e0f;
+  --stereo-vu-needle: #ea580c;
+}
+
+/* Skin 6: Y2K Chrome Deck */
+[data-stereo-ux="cyber-cyan"] .stereo-rack {
+  background: #0d1218;
+  border-color: #2c3e52;
+}
+[data-stereo-ux="cyber-cyan"] .stereo-unit {
+  --stereo-face: linear-gradient(180deg, #313b47 0%, #1d242d 100%);
+  --stereo-border: #48586b;
+  --stereo-text: #e6f6ff;
+  --stereo-muted: #93abc4;
+  --stereo-vfd-bg: #050a10;
+  --stereo-vfd-fg: #00e5ff;
+  --stereo-vfd-accent: #38bdf8;
+  --stereo-btn-bg: linear-gradient(180deg, #435263 0%, #28323e 100%);
+  --stereo-btn-border: #5a6d82;
+  --stereo-vu-bg: #081521;
+  --stereo-vu-ink: #67e8f9;
+  --stereo-vu-needle: #00e5ff;
+}
+
+/* Skin 7: Vinyl Villain 666 */
+[data-stereo-ux="crimson-rack"] .stereo-rack {
+  background: #0c0709;
+  border-color: #3a1924;
+}
+[data-stereo-ux="crimson-rack"] .stereo-unit {
+  --stereo-face: linear-gradient(180deg, #241419 0%, #140b0e 100%);
+  --stereo-border: #44222c;
+  --stereo-text: #fde8ed;
+  --stereo-muted: #b07f8d;
+  --stereo-vfd-bg: #080406;
+  --stereo-vfd-fg: #ff2e55;
+  --stereo-vfd-accent: #f59e0b;
+  --stereo-btn-bg: linear-gradient(180deg, #381d25 0%, #211015 100%);
+  --stereo-btn-border: #542a37;
+  --stereo-vu-bg: #170a0e;
+  --stereo-vu-ink: #fda4af;
+  --stereo-vu-needle: #ff2e55;
+}
+
+/* Skin 8: Audiophile Lab Coat */
+[data-stereo-ux="mint-lab"] .stereo-rack {
+  background: #bcc8d4;
+  border-color: #8fa0b2;
+}
+[data-stereo-ux="mint-lab"] .stereo-unit {
+  --stereo-face: linear-gradient(180deg, #f1f5f9 0%, #d8e1ea 100%);
+  --stereo-border: #9fb0c2;
+  --stereo-text: #16202a;
+  --stereo-muted: #526375;
+  --stereo-vfd-bg: #0b131e;
+  --stereo-vfd-fg: #38bdf8;
+  --stereo-vfd-accent: #22d3ee;
+  --stereo-btn-bg: linear-gradient(180deg, #ffffff 0%, #d3dde7 100%);
+  --stereo-btn-border: #a5b6c7;
+  --stereo-vu-bg: #ffffff;
+  --stereo-vu-ink: #1e293b;
+  --stereo-vu-needle: #0284c7;
+}
+
+/* Per-Skin Component Stacking Orders */
+.stereo-rack-bar {
+  order: 0;
+  padding: 8px 14px;
+}
+
+.stereo-top-viz { order: 1; }
+.stereo-mid-cassette { order: 2; }
+.stereo-bot-vu { order: 3; }
+
+/* Trust Fund Champagne: Cassette -> Visualizer -> VU */
+[data-stereo-ux="champagne-pioneer"] .stereo-mid-cassette { order: 1; }
+[data-stereo-ux="champagne-pioneer"] .stereo-top-viz { order: 2; }
+[data-stereo-ux="champagne-pioneer"] .stereo-bot-vu { order: 3; }
+
+/* 1994 Civic Trunk Rattler: Visualizer -> VU -> Cassette */
+[data-stereo-ux="alpine-green"] .stereo-top-viz { order: 1; }
+[data-stereo-ux="alpine-green"] .stereo-bot-vu { order: 2; }
+[data-stereo-ux="alpine-green"] .stereo-mid-cassette { order: 3; }
+
+/* Mahogany & Superiority: VU -> Cassette -> Visualizer */
+[data-stereo-ux="walnut-studio"] .stereo-bot-vu { order: 1; }
+[data-stereo-ux="walnut-studio"] .stereo-mid-cassette { order: 2; }
+[data-stereo-ux="walnut-studio"] .stereo-top-viz { order: 3; }
+
+/* 70s Basement Disco: Cassette -> VU -> Visualizer */
+[data-stereo-ux="nuclear-orange"] .stereo-mid-cassette { order: 1; }
+[data-stereo-ux="nuclear-orange"] .stereo-bot-vu { order: 2; }
+[data-stereo-ux="nuclear-orange"] .stereo-top-viz { order: 3; }
+
+/* Y2K Chrome Deck: VU -> Visualizer -> Cassette */
+[data-stereo-ux="cyber-cyan"] .stereo-bot-vu { order: 1; }
+[data-stereo-ux="cyber-cyan"] .stereo-top-viz { order: 2; }
+[data-stereo-ux="cyber-cyan"] .stereo-mid-cassette { order: 3; }
+
+/* Vinyl Villain 666: Visualizer -> VU -> Cassette */
+[data-stereo-ux="crimson-rack"] .stereo-top-viz { order: 1; }
+[data-stereo-ux="crimson-rack"] .stereo-bot-vu { order: 2; }
+[data-stereo-ux="crimson-rack"] .stereo-mid-cassette { order: 3; }
+
+/* Audiophile Lab Coat: Cassette -> Visualizer -> VU */
+[data-stereo-ux="mint-lab"] .stereo-mid-cassette { order: 1; }
+[data-stereo-ux="mint-lab"] .stereo-top-viz { order: 2; }
+[data-stereo-ux="mint-lab"] .stereo-bot-vu { order: 3; }
+
+.stereo-ux-diagram {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 10px;
+}
+
+.stereo-ux-diag-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
 }
 
 .stereo-unit-top {

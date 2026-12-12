@@ -22,9 +22,13 @@ const THEMES = [
   { id: "monochrome-noir", name: "Monochrome Noir", swatches: ["#0a0a0a", "#171717", "#e5e5e5"] },
   { id: "monochrome-paper", name: "Monochrome Paper", swatches: ["#e4e4e4", "#f7f7f7", "#181818"] },
   { id: "champagne-gold", name: "Champagne Gold", swatches: ["#cfc7b2", "#e7e1d0", "#d97706"] },
-  { id: "alpine-emerald", name: "Alpine Emerald", swatches: ["#0c0f10", "#161c1e", "#22c55e"] },
-  { id: "technics-charcoal", name: "Technics Charcoal", swatches: ["#16181b", "#24272c", "#e5a04d"] },
+  { id: "alpine-emerald", name: "Trunk Rattler Emerald", swatches: ["#0c0f10", "#161c1e", "#22c55e"] },
+  { id: "technics-charcoal", name: "Snob Charcoal", swatches: ["#16181b", "#24272c", "#e5a04d"] },
   { id: "walnut-studio", name: "Walnut Studio", swatches: ["#191310", "#29201b", "#38bdf8"] },
+  { id: "disco-tangerine", name: "Disco Tangerine", swatches: ["#1c130e", "#2e2018", "#ff6b2b"] },
+  { id: "y2k-cyan", name: "Y2K Cyber Cyan", swatches: ["#0e1319", "#1a232e", "#00e5ff"] },
+  { id: "villain-crimson", name: "Villain Crimson", swatches: ["#120b0e", "#211419", "#ff2e55"] },
+  { id: "lab-silver", name: "Lab Coat Silver", swatches: ["#d4dde6", "#eef3f8", "#0ea5e9"] },
 ];
 
 const ACCENT_PRESETS = [
@@ -2007,36 +2011,84 @@ async function setMiniMode(enabled) {
 
 const STEREO_UX_DESIGNS = [
   {
+    id: "technics-vu",
+    name: "Snob-A-Tron 9000",
+    desc: "EQ / Visualizer on top, Cassette in the middle, Dual VU meters on the bottom.",
+    modelTag: "CLASS-A SNOBBERY • DUAL VU",
+    themeId: "technics-charcoal",
+    previewImg: "/stereo-technics.png",
+    orderLabels: ["VISUALIZER", "CASSETTE DECK", "DUAL VU METERS"],
+    colors: ["#2d3036", "#e5a04d", "#f4edd6"],
+  },
+  {
     id: "champagne-pioneer",
-    name: "Champagne Hi-Fi Deck",
-    desc: "Brushed champagne-gold Pioneer faceplate, amber VFD, and walnut side cheeks.",
-    modelTag: "PIONEER-STYLE REFERENCE DECK",
+    name: "Trust Fund Champagne",
+    desc: "Cassette deck on top, Visualizer in the middle, Dual VU meters on the bottom.",
+    modelTag: "OVERPRICED 1979 GOLD EDITION",
     themeId: "champagne-gold",
     previewImg: "/stereo-champagne.png",
+    orderLabels: ["CASSETTE DECK", "VISUALIZER", "DUAL VU METERS"],
+    colors: ["#dfd7c4", "#d97706", "#5a351c"],
   },
   {
     id: "alpine-green",
-    name: "Alpine Car Audio",
-    desc: "Matte black head-unit rack with glowing emerald-green VFD & backlit keys.",
-    modelTag: "ALPINE-STYLE GRAPHIC EQ",
+    name: "1994 Civic Trunk Rattler",
+    desc: "Visualizer on top, Dual VU meters in the middle, Cassette deck on the bottom.",
+    modelTag: "NEON GREEN BASS MACHINE",
     themeId: "alpine-emerald",
     previewImg: "/stereo-alpine.png",
-  },
-  {
-    id: "technics-vu",
-    name: "Technics Dual VU Rack",
-    desc: "Brushed charcoal stereo deck with warm backlit analog VU meters & cassette reels.",
-    modelTag: "NEW CLASS A • DUAL VU",
-    themeId: "technics-charcoal",
-    previewImg: "/stereo-technics.png",
+    orderLabels: ["VISUALIZER", "DUAL VU METERS", "CASSETTE DECK"],
+    colors: ["#101314", "#4ade80", "#1f3327"],
   },
   {
     id: "walnut-studio",
-    name: "Sony Walnut Studio",
-    desc: "Dark gunmetal faceplate framed in walnut woodgrain with cyan VFD telemetry.",
-    modelTag: "WOODGRAIN REFERENCE STUDIO",
+    name: "Mahogany & Superiority",
+    desc: "Dual VU meters on top, Cassette in the middle, Visualizer on the bottom.",
+    modelTag: "ARTISANAL WOODGRAIN RIG",
     themeId: "walnut-studio",
     previewImg: "/stereo-walnut.png",
+    orderLabels: ["DUAL VU METERS", "CASSETTE DECK", "VISUALIZER"],
+    colors: ["#272526", "#38bdf8", "#693b1e"],
+  },
+  {
+    id: "nuclear-orange",
+    name: "70s Basement Disco",
+    desc: "Cassette on top, Dual VU meters in the middle, Visualizer on the bottom.",
+    modelTag: "SHAG CARPET QUAD-AMP",
+    themeId: "disco-tangerine",
+    previewImg: "/stereo-disco.png",
+    orderLabels: ["CASSETTE DECK", "DUAL VU METERS", "VISUALIZER"],
+    colors: ["#3d2b20", "#ff6b2b", "#fff1d6"],
+  },
+  {
+    id: "cyber-cyan",
+    name: "Y2K Chrome Deck",
+    desc: "Dual VU meters on top, Visualizer in the middle, Cassette deck on the bottom.",
+    modelTag: "MILLENNIUM BUG EDITION",
+    themeId: "y2k-cyan",
+    previewImg: "/stereo-y2k.png",
+    orderLabels: ["DUAL VU METERS", "VISUALIZER", "CASSETTE DECK"],
+    colors: ["#313b47", "#00e5ff", "#081521"],
+  },
+  {
+    id: "crimson-rack",
+    name: "Vinyl Villain 666",
+    desc: "Visualizer on top, Dual VU meters in the middle, Cassette deck on the bottom.",
+    modelTag: "EVIL AUDIOPHILE EDITION",
+    themeId: "villain-crimson",
+    previewImg: "/stereo-villain.png",
+    orderLabels: ["VISUALIZER", "DUAL VU METERS", "CASSETTE DECK"],
+    colors: ["#241419", "#ff2e55", "#170a0e"],
+  },
+  {
+    id: "mint-lab",
+    name: "Audiophile Lab Coat",
+    desc: "Cassette on top, Visualizer in the middle, Dual VU meters on the bottom.",
+    modelTag: "CLINICAL FLAT-RESPONSE",
+    themeId: "lab-silver",
+    previewImg: "/stereo-lab.png",
+    orderLabels: ["CASSETTE DECK", "VISUALIZER", "DUAL VU METERS"],
+    colors: ["#d8e1ea", "#0ea5e9", "#ffffff"],
   },
 ];
 
@@ -2067,10 +2119,17 @@ function renderStereoUxDesigns() {
   STEREO_UX_DESIGNS.forEach((design) => {
     const card = document.createElement("button");
     card.className = `theme-card ${design.id === stereoUxDesign ? "active" : ""}`;
+    const previewHtml = design.previewImg
+      ? `<div class="stereo-ux-preview"><img src="${design.previewImg}" alt="${design.name}" loading="lazy" /></div>`
+      : `<div class="stereo-ux-preview">
+          <div class="stereo-ux-diagram" style="background:${design.colors[0]}">
+            <div class="stereo-ux-diag-row" style="background:rgba(0,0,0,0.35);color:${design.colors[1]};border:1px solid ${design.colors[1]}">${design.orderLabels[0]}</div>
+            <div class="stereo-ux-diag-row" style="background:rgba(0,0,0,0.25);color:${design.colors[2]};border:1px solid rgba(255,255,255,0.2)">${design.orderLabels[1]}</div>
+            <div class="stereo-ux-diag-row" style="background:rgba(0,0,0,0.35);color:${design.colors[1]};border:1px solid rgba(255,255,255,0.18)">${design.orderLabels[2]}</div>
+          </div>
+        </div>`;
     card.innerHTML = `
-      <div class="stereo-ux-preview">
-        <img src="${design.previewImg}" alt="${design.name}" loading="lazy" />
-      </div>
+      ${previewHtml}
       <div class="theme-name">${design.name}</div>
       <div class="eq-style-desc">${design.desc}</div>
     `;

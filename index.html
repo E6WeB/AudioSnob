@@ -528,7 +528,7 @@
                 A modern Windows music player for people who have standards. Your music, your library, your rules. No subscriptions. No nonsense.
               </p>
               <div class="about-list">
-                <div class="about-row"><span>Version</span><strong>1.0.22</strong></div>
+                <div class="about-row"><span>Version</span><strong>1.0.24</strong></div>
                 <div class="about-row"><span>Engine</span><strong>Tauri 2 · Rust · Rodio · Lofty</strong></div>
                 <div class="about-row"><span>Supported Formats</span><strong>MP3, FLAC, WAV, AAC, OGG, M4A</strong></div>
                 <div class="about-row"><span>Library Storage</span><strong>Local AppData (library.json)</strong></div>
@@ -634,9 +634,8 @@
     <!-- Vintage Hi-Fi Stereo Rack UX Shell -->
     <div id="stereo-player-shell" class="stereo-shell" aria-label="Stereo Rack Player">
       <div class="stereo-rack" id="stereo-rack">
-        <!-- Top Unit: Full-Width Spectrum Visualizer -->
-        <section class="stereo-unit stereo-top-viz">
-          <div class="stereo-unit-top">
+        <div class="stereo-unit stereo-rack-bar">
+          <div class="stereo-unit-top" style="margin-bottom: 0;">
             <div class="stereo-brand">
               <span class="stereo-power-led" aria-hidden="true"></span>
               <span class="stereo-logo-text">AudioSnob</span>
@@ -647,9 +646,12 @@
               <button class="stereo-btn-sm" id="stereo-to-desktop" title="Return to Library">⤢ Library</button>
             </div>
           </div>
+        </div>
 
+        <!-- Visualizer Unit -->
+        <section class="stereo-unit stereo-top-viz">
           <div class="stereo-vfd stereo-vfd-full">
-            <canvas id="stereo-vfd-canvas" width="780" height="148"></canvas>
+            <canvas id="stereo-vfd-canvas" width="780" height="136"></canvas>
           </div>
         </section>
 
