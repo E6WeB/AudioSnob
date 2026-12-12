@@ -528,7 +528,7 @@
                 A modern Windows music player for people who have standards. Your music, your library, your rules. No subscriptions. No nonsense.
               </p>
               <div class="about-list">
-                <div class="about-row"><span>Version</span><strong>1.0.21</strong></div>
+                <div class="about-row"><span>Version</span><strong>1.0.22</strong></div>
                 <div class="about-row"><span>Engine</span><strong>Tauri 2 · Rust · Rodio · Lofty</strong></div>
                 <div class="about-row"><span>Supported Formats</span><strong>MP3, FLAC, WAV, AAC, OGG, M4A</strong></div>
                 <div class="about-row"><span>Library Storage</span><strong>Local AppData (library.json)</strong></div>
@@ -671,6 +671,8 @@
               <button class="stereo-key stereo-key-play" id="stereo-play" title="Play / Pause">▶</button>
               <button class="stereo-key" id="stereo-stop" title="Stop">⏹</button>
               <button class="stereo-key" id="stereo-next" title="Next">⏭</button>
+              <button class="stereo-key" id="stereo-shuffle" title="Shuffle" aria-label="Shuffle">⤨</button>
+              <button class="stereo-key" id="stereo-repeat" title="Repeat" aria-label="Repeat">↻</button>
             </div>
           </div>
 
@@ -694,11 +696,7 @@
               <input type="range" id="stereo-seek" class="stereo-seek-slider" min="0" max="100" step="0.1" value="0" aria-label="Stereo seek" />
             </div>
 
-            <div class="stereo-controls-row">
-              <div class="stereo-modes">
-                <button class="stereo-key" id="stereo-shuffle" title="Shuffle" aria-label="Shuffle">⤨</button>
-                <button class="stereo-key" id="stereo-repeat" title="Repeat" aria-label="Repeat">↻</button>
-              </div>
+            <div class="stereo-controls-row" style="justify-content: flex-end;">
               <div class="stereo-vol-wrap">
                 <span class="stereo-vol-label">VOL</span>
                 <input type="range" id="stereo-volume" class="stereo-vol-slider" min="0" max="100" step="1" value="85" aria-label="Stereo master volume" />
