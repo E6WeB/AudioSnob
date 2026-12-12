@@ -20,7 +20,20 @@
     <div id="splash-screen" class="splash-screen" aria-label="AudioSnob intro">
       <div class="splash-turntable">
         <div class="splash-disc">
-          <div class="splash-label">♫</div>
+          <div class="splash-label">
+            <svg class="splash-label-svg" viewBox="0 0 88 88" aria-hidden="true">
+              <defs>
+                <path id="splash-arc-top" d="M 16,44 A 28,28 0 0,1 72,44" />
+                <path id="splash-arc-bot" d="M 70,48 A 26,26 0 0,1 18,48" />
+              </defs>
+              <text class="splash-label-text">
+                <textPath href="#splash-arc-top" startOffset="50%" text-anchor="middle">AudioSnob</textPath>
+              </text>
+              <text class="splash-label-subtext">
+                <textPath href="#splash-arc-bot" startOffset="50%" text-anchor="middle">HI-FI STEREO</textPath>
+              </text>
+            </svg>
+          </div>
           <div class="splash-spindle"></div>
         </div>
         <div class="splash-sheen" aria-hidden="true"></div>
@@ -515,7 +528,7 @@
                 A modern Windows music player for people who have standards. Your music, your library, your rules. No subscriptions. No nonsense.
               </p>
               <div class="about-list">
-                <div class="about-row"><span>Version</span><strong>1.0.17</strong></div>
+                <div class="about-row"><span>Version</span><strong>1.0.18</strong></div>
                 <div class="about-row"><span>Engine</span><strong>Tauri 2 · Rust · Rodio · Lofty</strong></div>
                 <div class="about-row"><span>Supported Formats</span><strong>MP3, FLAC, WAV, AAC, OGG, M4A</strong></div>
                 <div class="about-row"><span>Library Storage</span><strong>Local AppData (library.json)</strong></div>
@@ -621,7 +634,7 @@
     <!-- Vintage Hi-Fi Stereo Rack UX Shell -->
     <div id="stereo-player-shell" class="stereo-shell" aria-label="Stereo Rack Player">
       <div class="stereo-rack" id="stereo-rack">
-        <!-- Top Unit: Full-Width Spectrum Visualizer & 10-Band EQ -->
+        <!-- Top Unit: Full-Width Spectrum Visualizer -->
         <section class="stereo-unit stereo-top-viz">
           <div class="stereo-unit-top">
             <div class="stereo-brand">
@@ -630,30 +643,34 @@
               <span class="stereo-model-tag" id="stereo-model-tag">REFERENCE STEREO SYSTEM</span>
             </div>
             <div class="stereo-unit-actions">
-              <label class="stereo-eq-enable">
-                <input type="checkbox" id="stereo-eq-toggle" />
-                <span>EQ ON</span>
-              </label>
-              <button class="stereo-btn-sm" id="stereo-eq-flat">FLAT</button>
               <button class="stereo-btn-sm" id="stereo-to-mini" title="Switch to Mini Player">▣ Mini</button>
               <button class="stereo-btn-sm" id="stereo-to-desktop" title="Return to Library">⤢ Library</button>
             </div>
           </div>
 
           <div class="stereo-vfd stereo-vfd-full">
-            <canvas id="stereo-vfd-canvas" width="780" height="84"></canvas>
+            <canvas id="stereo-vfd-canvas" width="780" height="148"></canvas>
           </div>
-
-          <div class="stereo-eq-sliders" id="stereo-eq-rack"></div>
         </section>
 
         <!-- Middle Unit: Spinning Cassette Deck + Media Controls & Readout -->
         <section class="stereo-unit stereo-mid-cassette">
-          <div class="stereo-cassette-window">
-            <div class="stereo-cassette-shell">
-              <div class="stereo-reel" id="stereo-reel-l"><span></span><span></span><span></span></div>
-              <div class="stereo-tape-bridge">AUDIOSNOB<br />C-90</div>
-              <div class="stereo-reel" id="stereo-reel-r"><span></span><span></span><span></span></div>
+          <div class="stereo-cassette-col">
+            <div class="stereo-cassette-window">
+              <div class="stereo-cassette-shell">
+                <div class="stereo-reel" id="stereo-reel-l"><span></span><span></span><span></span></div>
+                <div class="stereo-tape-bridge">
+                  <div class="stereo-cassette-artist" id="stereo-cassette-artist">AUDIOSNOB</div>
+                  <div class="stereo-cassette-spec">C-90 • STEREO</div>
+                </div>
+                <div class="stereo-reel" id="stereo-reel-r"><span></span><span></span><span></span></div>
+              </div>
+            </div>
+            <div class="stereo-transport">
+              <button class="stereo-key" id="stereo-prev" title="Previous">⏮</button>
+              <button class="stereo-key stereo-key-play" id="stereo-play" title="Play / Pause">▶</button>
+              <button class="stereo-key" id="stereo-stop" title="Stop">⏹</button>
+              <button class="stereo-key" id="stereo-next" title="Next">⏭</button>
             </div>
           </div>
 
@@ -678,15 +695,9 @@
             </div>
 
             <div class="stereo-controls-row">
-              <div class="stereo-transport">
-                <button class="stereo-key" id="stereo-prev" title="Previous">⏮</button>
-                <button class="stereo-key stereo-key-play" id="stereo-play" title="Play / Pause">▶</button>
-                <button class="stereo-key" id="stereo-stop" title="Stop">⏹</button>
-                <button class="stereo-key" id="stereo-next" title="Next">⏭</button>
-              </div>
               <div class="stereo-modes">
-                <button class="stereo-key stereo-key-mode" id="stereo-shuffle" title="Shuffle">SHUFFLE</button>
-                <button class="stereo-key stereo-key-mode" id="stereo-repeat" title="Repeat">REPEAT</button>
+                <button class="stereo-key" id="stereo-shuffle" title="Shuffle" aria-label="Shuffle">⤨</button>
+                <button class="stereo-key" id="stereo-repeat" title="Repeat" aria-label="Repeat">↻</button>
               </div>
               <div class="stereo-vol-wrap">
                 <span class="stereo-vol-label">VOL</span>

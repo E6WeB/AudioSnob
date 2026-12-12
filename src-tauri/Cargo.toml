@@ -1,6 +1,6 @@
 [package]
 name = "audiosnob"
-version = "1.0.17"
+version = "1.0.18"
 description = "Offline-first Windows music player"
 authors = ["You"]
 edition = "2021"

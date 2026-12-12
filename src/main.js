@@ -872,8 +872,11 @@ function updateNowPlayingUI() {
     $("mini-play").textContent = "▶";
     if ($("stereo-vfd-title")) $("stereo-vfd-title").textContent = "READY — SELECT A TRACK";
     if ($("stereo-vfd-artist")) $("stereo-vfd-artist").textContent = "AUDIOSNOB HI-FI COMPONENT SYSTEM";
+    if ($("stereo-cassette-artist")) $("stereo-cassette-artist").textContent = "AUDIOSNOB";
     if ($("stereo-vfd-kbps")) $("stereo-vfd-kbps").textContent = "KBPS: ---";
     if ($("stereo-vfd-khz")) $("stereo-vfd-khz").textContent = "KHZ: --.-";
+    const badge = document.querySelector(".stereo-vfd-badge");
+    if (badge) badge.textContent = dspStereoWidth === 0 ? "MONO" : "STEREO";
     if ($("stereo-play")) $("stereo-play").textContent = "▶";
     invoke("set_tray_tooltip", { text: "AudioSnob" }).catch(() => {});
     syncDiscordPresence(null, false);
@@ -908,10 +911,23 @@ function updateNowPlayingUI() {
   $("mini-play").textContent = playGlyph;
   if ($("stereo-vfd-title")) $("stereo-vfd-title").textContent = title.toUpperCase();
   if ($("stereo-vfd-artist")) $("stereo-vfd-artist").textContent = (track.album ? `${artist} — ${track.album}` : artist).toUpperCase();
-  if ($("stereo-vfd-kbps")) $("stereo-vfd-kbps").textContent = `KBPS: ${track.bitrateKbps || "---"}`;
+  if ($("stereo-cassette-artist")) $("stereo-cassette-artist").textContent = artist.toUpperCase();
+  if ($("stereo-vfd-kbps")) {
+    let kbps = track.bitrateKbps;
+    if (!kbps && track.sampleRateHz && track.bitDepth) {
+      kbps = Math.round((track.sampleRateHz * track.bitDepth * 2) / 1000);
+    }
+    $("stereo-vfd-kbps").textContent = `KBPS: ${kbps || "---"}`;
+  }
   if ($("stereo-vfd-khz")) {
     const khz = track.sampleRateHz ? (track.sampleRateHz / 1000).toFixed(1) : "--.-";
     $("stereo-vfd-khz").textContent = `KHZ: ${khz}`;
+  }
+  const badge = document.querySelector(".stereo-vfd-badge");
+  if (badge) {
+    const fmt = (track.format || "").toUpperCase();
+    const chMode = dspStereoWidth === 0 ? "MONO" : "STEREO";
+    badge.textContent = fmt ? `${fmt} • ${chMode}` : chMode;
   }
   if ($("stereo-play")) $("stereo-play").textContent = playGlyph;
   invoke("set_tray_tooltip", { text: `AudioSnob — ${artist} - ${title}` }).catch(() => {});
@@ -2810,56 +2826,123 @@ function drawAnalogVuMeter(canvas, level, inkColor, needleColor) {
   ctx.clearRect(0, 0, w, h);
 
   const cx = w / 2;
-  const cy = h + 16;
-  const radius = h - 4;
+  const cy = h + 22;
+  const radius = h + 4;
   const startAng = Math.PI * 1.24;
   const endAng = Math.PI * 1.76;
+  const span = endAng - startAng;
 
-  // Scale arc
-  ctx.strokeStyle = inkColor;
-  ctx.lineWidth = 1.4;
-  ctx.globalAlpha = 0.7;
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius - 14, startAng, endAng);
-  ctx.stroke();
-
-  // Red overload zone (+0 to +3 dB)
-  ctx.strokeStyle = needleColor;
-  ctx.lineWidth = 3;
-  ctx.globalAlpha = 0.88;
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius - 14, startAng + (endAng - startAng) * 0.72, endAng);
-  ctx.stroke();
-
-  // Scale ticks
-  ctx.globalAlpha = 0.8;
-  for (let i = 0; i <= 10; i++) {
-    const a = startAng + ((endAng - startAng) * i) / 10;
-    const r1 = radius - 18;
-    const r2 = radius - (i % 2 === 0 ? 8 : 11);
-    ctx.strokeStyle = i >= 8 ? needleColor : inkColor;
-    ctx.lineWidth = i % 2 === 0 ? 1.6 : 1;
-    ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
-    ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
-    ctx.stroke();
-  }
-
+  // Top-left & top-right VU labels + Peak LED
+  ctx.font = "bold 9px Segoe UI, sans-serif";
   ctx.fillStyle = inkColor;
-  ctx.font = "bold 11px Segoe UI, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("VU", cx, h - 18);
+  ctx.globalAlpha = 0.65;
+  ctx.textAlign = "left";
+  ctx.fillText("VU", 28, 18);
+  ctx.fillStyle = "#dc2626";
+  ctx.textAlign = "right";
+  ctx.fillText("VU", w - 42, 18);
 
-  // Swinging needle
   const clamped = Math.max(0, Math.min(1, level));
-  const needleAng = startAng + (endAng - startAng) * clamped;
+  const isPeak = clamped > 0.78;
+  ctx.beginPath();
+  ctx.arc(w - 22, 15, 4.5, 0, Math.PI * 2);
+  ctx.fillStyle = isPeak ? "#ef4444" : "rgba(120, 120, 120, 0.28)";
+  ctx.globalAlpha = 1;
+  ctx.fill();
+  ctx.strokeStyle = "rgba(0,0,0,0.35)";
+  ctx.lineWidth = 0.8;
+  ctx.stroke();
+
+  // Main black arc (-20 to 0 dB) & red overload arc (0 to +3 dB)
+  const zeroRatio = 0.72;
+  const zeroAng = startAng + span * zeroRatio;
+
+  ctx.strokeStyle = inkColor;
+  ctx.lineWidth = 1.6;
+  ctx.globalAlpha = 0.82;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius - 22, startAng, zeroAng);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#dc2626";
+  ctx.lineWidth = 3.5;
+  ctx.globalAlpha = 0.92;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius - 22, zeroAng, endAng);
+  ctx.stroke();
+
+  // dB scale ticks and numbers (-20, -10, -7, -5, -3, -2, -1, 0, +1, +2, +3)
+  const dbMarks = [
+    { r: 0.0, label: "-20", red: false },
+    { r: 0.14, label: "-10", red: false },
+    { r: 0.26, label: "-7", red: false },
+    { r: 0.36, label: "-5", red: false },
+    { r: 0.48, label: "-3", red: false },
+    { r: 0.56, label: "-2", red: false },
+    { r: 0.64, label: "-1", red: false },
+    { r: 0.72, label: "0", red: false },
+    { r: 0.81, label: "+1", red: true },
+    { r: 0.90, label: "+2", red: true },
+    { r: 1.0, label: "+3", red: true },
+  ];
+
+  ctx.font = "bold 9px Segoe UI, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  dbMarks.forEach((m) => {
+    const a = startAng + span * m.r;
+    const rInner = radius - 22;
+    const rOuter = radius - 14;
+    const rText = radius - 5;
+    ctx.strokeStyle = m.red ? "#dc2626" : inkColor;
+    ctx.lineWidth = 1.4;
+    ctx.globalAlpha = 0.88;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * rInner, cy + Math.sin(a) * rInner);
+    ctx.lineTo(cx + Math.cos(a) * rOuter, cy + Math.sin(a) * rOuter);
+    ctx.stroke();
+
+    ctx.fillStyle = m.red ? "#dc2626" : inkColor;
+    ctx.fillText(m.label, cx + Math.cos(a) * rText, cy + Math.sin(a) * rText);
+  });
+
+  // Inner percentage dots & labels (0, 20, 40, 60, 80, 100)
+  const pctMarks = [
+    { r: 0.0, label: "0" },
+    { r: 0.18, label: "20" },
+    { r: 0.32, label: "40" },
+    { r: 0.45, label: "60" },
+    { r: 0.58, label: "80" },
+    { r: 0.72, label: "100" },
+  ];
+  ctx.font = "700 8px Segoe UI, sans-serif";
+  pctMarks.forEach((p) => {
+    const a = startAng + span * p.r;
+    const rDot = radius - 27;
+    const rPct = radius - 35;
+    ctx.fillStyle = inkColor;
+    ctx.globalAlpha = 0.75;
+    ctx.beginPath();
+    ctx.arc(cx + Math.cos(a) * rDot, cy + Math.sin(a) * rDot, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillText(p.label, cx + Math.cos(a) * rPct, cy + Math.sin(a) * rPct);
+  });
+
+  // Swinging needle with subtle shadow and center pivot cap
+  const needleAng = startAng + span * clamped;
   ctx.strokeStyle = needleColor;
   ctx.lineWidth = 2.2;
   ctx.globalAlpha = 0.96;
   ctx.beginPath();
   ctx.moveTo(cx, cy);
-  ctx.lineTo(cx + Math.cos(needleAng) * (radius - 6), cy + Math.sin(needleAng) * (radius - 6));
+  ctx.lineTo(cx + Math.cos(needleAng) * (radius - 12), cy + Math.sin(needleAng) * (radius - 12));
   ctx.stroke();
+
+  ctx.fillStyle = inkColor;
+  ctx.globalAlpha = 0.85;
+  ctx.beginPath();
+  ctx.arc(cx, h - 2, 5, Math.PI, 0);
+  ctx.fill();
 }
 
 function drawMiniEq() {
@@ -4466,7 +4549,9 @@ $("discord-rpc-toggle")?.addEventListener("change", (e) => {
 // Custom DSP Effect Chain (Stereo Width & Soft Limiter)
 let dspStereoWidth = (() => {
   try {
-    const n = Number(localStorage.getItem("dsp-stereo-width"));
+    const raw = localStorage.getItem("dsp-stereo-width");
+    if (raw === null) return 100;
+    const n = Number(raw);
     return Number.isFinite(n) && n >= 0 && n <= 200 ? n : 100;
   } catch {
     return 100;
