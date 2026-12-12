@@ -3191,6 +3191,24 @@ $("stereo-seek")?.addEventListener("input", (e) => {
   syncSeekUI(val, tracks[currentIndex]?.durationSecs);
 });
 $("stereo-volume")?.addEventListener("input", (e) => applyVolume(Number(e.target.value)));
+let ejectModalTimer = null;
+$("stereo-eject")?.addEventListener("click", () => {
+  const dlg = $("stereo-eject-dialog");
+  if (!dlg) return;
+  if (!dlg.open) dlg.showModal();
+  if (ejectModalTimer) clearTimeout(ejectModalTimer);
+  ejectModalTimer = setTimeout(() => {
+    if (dlg.open) dlg.close();
+    ejectModalTimer = null;
+  }, 4000);
+});
+$("stereo-eject-close")?.addEventListener("click", () => {
+  if (ejectModalTimer) {
+    clearTimeout(ejectModalTimer);
+    ejectModalTimer = null;
+  }
+  $("stereo-eject-dialog")?.close();
+});
 $("stereo-eq-toggle")?.addEventListener("change", (e) => {
   dspEqEnabled = Boolean(e.target.checked);
   if ($("dsp-eq-toggle")) $("dsp-eq-toggle").checked = dspEqEnabled;
