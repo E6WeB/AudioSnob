@@ -1,4 +1,4 @@
-# AudioSnob v1.0.18
+# AudioSnob v1.0.20
 
 *Your Music. Your Standards. Your Attitude.* — A modern, lightweight Windows desktop music player built with **Tauri 2**, **Rust**, **Rodio**, **Lofty**, and **Vite**.
 
@@ -30,6 +30,16 @@
   - Two-way **Windows Core Audio system volume sync** (with Settings toggle)
   - 15 curated themes (including **Monochrome**, **OLED Onyx**, and **Studio Split**), 13 solid accents, and 8 gradient accents
   - Frameless custom Windows titlebar, turntable app icon, splash intro, and NSIS installer with in-place upgrade support
+
+## Desktop Player, Mini Player & Settings
+
+| Main Player | Turntable Mini Player |
+| --- | --- |
+| ![Main Player](screenshots/player.png) | ![Turntable Mini Player](screenshots/mini-player.png) |
+
+| Equalizer & Visualizers | Settings & Themes |
+| --- | --- |
+| ![EQ & Visualizers](screenshots/settings-eq.png) | ![Settings](screenshots/settings.png) |
 
 ## Splash Intro & Stereo Rack UX Designs
 
@@ -80,4 +90,4 @@ npm run tauri:build
 
 Build outputs:
 - Executable: `src-tauri/target/release/audiosnob.exe`
-- Windows Installer (`.msi`): `src-tauri/target/release/bundle/msi/AudioSnob_1.0.18_x64_en-US.msi`
+- Windows Installer (`.msi`): `src-tauri/target/release/bundle/msi/AudioSnob_1.0.20_x64_en-US.msi`
