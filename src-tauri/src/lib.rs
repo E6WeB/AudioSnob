@@ -1873,6 +1873,33 @@ fn get_playback_status(state: State<'_, AudioState>) -> Result<PlaybackStatus, S
 }
 
 #[tauri::command]
+fn set_stereo_mode(enabled: bool, window: WebviewWindow) -> Result<(), String> {
+    let _ = window.set_always_on_top(false);
+    if enabled {
+        let _ = window.unmaximize();
+        window
+            .set_min_size(Some(Size::Logical(LogicalSize::new(720.0, 520.0))))
+            .map_err(|e| e.to_string())?;
+        window.set_decorations(false).map_err(|e| e.to_string())?;
+        window
+            .set_size(Size::Logical(LogicalSize::new(820.0, 620.0)))
+            .map_err(|e| e.to_string())?;
+        window.set_resizable(false).map_err(|e| e.to_string())?;
+    } else {
+        window.set_resizable(true).map_err(|e| e.to_string())?;
+        window.set_decorations(false).map_err(|e| e.to_string())?;
+        window
+            .set_min_size(Some(Size::Logical(LogicalSize::new(900.0, 620.0))))
+            .map_err(|e| e.to_string())?;
+        window
+            .set_size(Size::Logical(LogicalSize::new(1240.0, 820.0)))
+            .map_err(|e| e.to_string())?;
+        window.maximize().map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
 fn set_mini_mode(enabled: bool, window: WebviewWindow) -> Result<(), String> {
     let _ = window.set_always_on_top(false);
     if enabled {
@@ -2151,6 +2178,7 @@ pub fn run() {
             seek_audio,
             get_playback_status,
             set_mini_mode,
+            set_stereo_mode,
             set_mini_eq_open,
             minimize_window,
             toggle_maximize,

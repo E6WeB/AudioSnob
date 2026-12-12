@@ -2115,8 +2115,10 @@ async function setStereoMode(enabled) {
     syncStereoButtonsVisibility();
   }
   if (enabled && isMiniMode) {
-    await setMiniMode(false);
+    isMiniMode = false;
+    document.body.classList.remove("mini-mode");
   }
+  await invoke("set_stereo_mode", { enabled }).catch(() => {});
   isStereoMode = Boolean(enabled);
   document.body.classList.toggle("stereo-mode", isStereoMode);
   if (isStereoMode) {
@@ -3137,6 +3139,11 @@ $("mini-deck-power").addEventListener("click", togglePlayPause);
 $("mini-player-shell").addEventListener("mousedown", (e) => {
   if (e.button !== 0) return;
   if (e.target.closest("button, input, select, a")) return;
+  invoke("start_drag").catch(() => {});
+});
+$("stereo-player-shell")?.addEventListener("mousedown", (e) => {
+  if (e.button !== 0) return;
+  if (e.target.closest("button, input, select, a, label")) return;
   invoke("start_drag").catch(() => {});
 });
 
