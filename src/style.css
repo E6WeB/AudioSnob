@@ -4346,35 +4346,167 @@ body.stereo-mode .stereo-shell:active {
 }
 
 .stereo-cassette-window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 152px;
+  min-width: 316px;
+  padding: 12px 18px 22px;
+  background:
+    radial-gradient(ellipse at 50% 42%, #252830 0%, #121418 68%, #090a0d 100%);
+  border: 4px solid #14161a;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 6px 18px rgba(0, 0, 0, 0.9),
+    0 2px 6px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+/* Smoked Acrylic Door Glass Reflection */
+.stereo-cassette-window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    118deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.03) 34%,
+    transparent 36%,
+    transparent 68%,
+    rgba(255, 255, 255, 0.05) 70%,
+    rgba(255, 255, 255, 0.01) 86%,
+    transparent 88%
+  );
+  pointer-events: none;
+  z-index: 4;
+}
+
+.cassette-door-bar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 18px;
+  height: 16px;
+  background: linear-gradient(180deg, #1f2228 0%, #101216 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.85);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 142px;
-  min-width: 310px;
-  padding: 20px 22px;
-  background: linear-gradient(180deg, #16181d 0%, #0b0c0f 100%);
-  border: 2px solid #2f333d;
-  border-radius: 7px;
-  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.75);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(226, 232, 240, 0.65);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.cassette-door-arrow {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  line-height: 1;
+  color: rgba(203, 213, 225, 0.45);
+  z-index: 3;
+  pointer-events: none;
 }
 
 .stereo-cassette-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 8px 12px 4px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #272a32 0%, #17191f 55%, #111317 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 4px 12px rgba(0, 0, 0, 0.75);
+}
+
+.cassette-screw {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #d4d4d8 0%, #52525b 70%, #18181b 100%);
+  border: 1px solid rgba(0, 0, 0, 0.7);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.5);
+}
+
+.cs-tl { top: 5px; left: 6px; }
+.cs-tr { top: 5px; right: 6px; }
+.cs-bl { bottom: 5px; left: 6px; }
+.cs-br { bottom: 5px; right: 6px; }
+
+.cassette-label-band {
+  width: calc(100% - 22px);
+  text-align: center;
+  padding: 3px 8px 4px;
+  margin-bottom: 6px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #1d2027 0%, #12141a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.cassette-window-cutout {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
-  gap: 12px;
+  width: calc(100% - 14px);
+  padding: 5px 10px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #0b0c10 0%, #161820 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9);
+  gap: 8px;
 }
 
-.stereo-reel {
+.cassette-tape-pack {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: radial-gradient(circle, #111 26%, #d4d4d8 28%, #d4d4d8 42%, #1e2024 44%);
-  border: 2px solid #71717a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: repeating-radial-gradient(
+    circle,
+    #2b1a12 0px,
+    #3d2419 1.5px,
+    #24150e 3px
+  );
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7);
+}
+
+.cassette-tape-pack.pack-r {
+  background: repeating-radial-gradient(
+    circle,
+    #2b1a12 0px,
+    #3d2419 1.5px,
+    #1f120c 3px
+  );
+}
+
+.stereo-reel {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #0e1014 28%, #e4e4e7 30%, #d4d4d8 48%, #27272a 52%);
+  border: 1.5px solid #a1a1aa;
   position: relative;
   animation: vinyl-spin 2.2s linear infinite;
   animation-play-state: paused;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.85);
 }
 
 body.is-playing .stereo-reel {
@@ -4385,9 +4517,9 @@ body.is-playing .stereo-reel {
   position: absolute;
   inset: 0;
   margin: auto;
-  width: 4px;
+  width: 3px;
   height: 100%;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(15, 17, 21, 0.55);
 }
 
 .stereo-reel span:nth-child(2) {
@@ -4401,17 +4533,66 @@ body.is-playing .stereo-reel {
 .stereo-tape-bridge {
   flex: 1;
   min-width: 0;
-  text-align: center;
-  padding: 6px 4px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(148, 163, 184, 0.14) 0%, rgba(15, 23, 42, 0.45) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.75);
+}
+
+.cassette-ticks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 68%;
+  height: 12px;
+}
+
+.cassette-ticks span {
+  width: 1.5px;
+  height: 8px;
+  background: rgba(226, 232, 240, 0.35);
+}
+
+.cassette-ticks span:nth-child(3) {
+  height: 12px;
+  background: rgba(226, 232, 240, 0.55);
+}
+
+.cassette-head-bridge {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  width: 66%;
+  height: 14px;
+  margin-top: 5px;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(180deg, #1e2128 0%, #0f1115 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.cassette-pin {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #090a0d;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.cassette-center-screw {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #d4d4d8 0%, #52525b 70%, #18181b 100%);
 }
 
 .stereo-cassette-artist {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   color: var(--accent);
   white-space: nowrap;
   overflow: hidden;
@@ -4419,11 +4600,11 @@ body.is-playing .stereo-reel {
 }
 
 .stereo-cassette-spec {
-  font-size: 8px;
+  font-size: 7.5px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   color: #a1a1aa;
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .stereo-eq-header {

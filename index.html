@@ -568,7 +568,7 @@
                 A modern Windows music player for people who have standards. Your music, your library, your rules. No subscriptions. No nonsense.
               </p>
               <div class="about-list">
-                <div class="about-row"><span>Version</span><strong>1.0.28</strong></div>
+                <div class="about-row"><span>Version</span><strong>1.0.29</strong></div>
                 <div class="about-row"><span>Engine</span><strong>Tauri 2 · Rust · Rodio · Lofty</strong></div>
                 <div class="about-row"><span>Supported Formats</span><strong>MP3, FLAC, WAV, AAC, OGG, M4A</strong></div>
                 <div class="about-row"><span>Library Storage</span><strong>Local AppData (library.json)</strong></div>
@@ -700,13 +700,33 @@
           <div class="stereo-cassette-col">
             <div class="stereo-cassette-window">
               <div class="stereo-cassette-shell">
-                <div class="stereo-reel" id="stereo-reel-l"><span></span><span></span><span></span></div>
-                <div class="stereo-tape-bridge">
+                <span class="cassette-screw cs-tl" aria-hidden="true"></span>
+                <span class="cassette-screw cs-tr" aria-hidden="true"></span>
+                <span class="cassette-screw cs-bl" aria-hidden="true"></span>
+                <span class="cassette-screw cs-br" aria-hidden="true"></span>
+                <div class="cassette-label-band">
                   <div class="stereo-cassette-artist" id="stereo-cassette-artist">AUDIOSNOB</div>
-                  <div class="stereo-cassette-spec">C-90 • STEREO</div>
+                  <div class="stereo-cassette-spec">C-90 • STEREO • TYPE II CrO2</div>
                 </div>
-                <div class="stereo-reel" id="stereo-reel-r"><span></span><span></span><span></span></div>
+                <div class="cassette-window-cutout">
+                  <div class="cassette-tape-pack pack-l">
+                    <div class="stereo-reel" id="stereo-reel-l"><span></span><span></span><span></span></div>
+                  </div>
+                  <div class="stereo-tape-bridge">
+                    <div class="cassette-ticks" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+                  </div>
+                  <div class="cassette-tape-pack pack-r">
+                    <div class="stereo-reel" id="stereo-reel-r"><span></span><span></span><span></span></div>
+                  </div>
+                </div>
+                <div class="cassette-head-bridge" aria-hidden="true">
+                  <span class="cassette-pin"></span>
+                  <span class="cassette-center-screw"></span>
+                  <span class="cassette-pin"></span>
+                </div>
               </div>
+              <div class="cassette-door-bar" aria-hidden="true">Soft Touch Cassette Deck</div>
+              <div class="cassette-door-arrow" aria-hidden="true">⇨</div>
             </div>
             <div class="stereo-transport">
               <button class="stereo-key" id="stereo-prev" title="Previous">⏮</button>
