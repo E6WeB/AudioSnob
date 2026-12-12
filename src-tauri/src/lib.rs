@@ -1882,7 +1882,7 @@ fn set_stereo_mode(enabled: bool, window: WebviewWindow) -> Result<(), String> {
             .map_err(|e| e.to_string())?;
         window.set_decorations(false).map_err(|e| e.to_string())?;
         window
-            .set_size(Size::Logical(LogicalSize::new(820.0, 620.0)))
+            .set_size(Size::Logical(LogicalSize::new(820.0, 670.0)))
             .map_err(|e| e.to_string())?;
         window.set_resizable(false).map_err(|e| e.to_string())?;
     } else {

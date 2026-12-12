@@ -94,6 +94,7 @@ let recentPaths = [];
 
 let currentIndex = -1;
 let isPlaying = false;
+let isStopped = false;
 let currentView = "All songs"; // "All songs" | "Recents" | "Artists" | "Albums" | "playlist:<id>" | "Settings"
 let lastLibraryView = "All songs";
 let activeGroupFilter = null; // { type: "artist" | "album", value: string } | null
@@ -1524,6 +1525,7 @@ async function playTrack(index) {
     if (finalDur && !track.durationSecs) track.durationSecs = finalDur;
     currentIndex = index;
     isPlaying = true;
+    isStopped = false;
     scrobbledCurrentTrack = false;
     playCounts[track.path] = (playCounts[track.path] || 0) + 1;
     recentPaths = [track.path, ...recentPaths.filter((x) => x !== track.path)];
@@ -1700,9 +1702,17 @@ async function togglePlayPause() {
     if (isPlaying) {
       await invoke("pause_audio");
       isPlaying = false;
+    } else if (isStopped) {
+      await playTrack(currentIndex);
+      return;
     } else {
-      await invoke("resume_audio");
-      isPlaying = true;
+      try {
+        await invoke("resume_audio");
+        isPlaying = true;
+      } catch {
+        await playTrack(currentIndex);
+        return;
+      }
     }
     updateNowPlayingUI();
     updateActiveTrackHighlight();
@@ -3103,6 +3113,7 @@ $("stereo-next")?.addEventListener("click", () => $("next")?.click());
 $("stereo-stop")?.addEventListener("click", async () => {
   await invoke("stop_audio").catch(() => {});
   isPlaying = false;
+  isStopped = true;
   stopPolling();
   syncSeekUI(0, tracks[currentIndex]?.durationSecs || 0);
   updateNowPlayingUI();
@@ -3244,6 +3255,7 @@ listen("tray-action", async ({ payload }) => {
   if (payload === "stop") {
     await invoke("stop_audio").catch(() => {});
     isPlaying = false;
+    isStopped = true;
     stopPolling();
     syncSeekUI(0, tracks[currentIndex]?.durationSecs || 0);
     updateNowPlayingUI();
