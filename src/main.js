@@ -1491,6 +1491,21 @@ function dropTonearmAfterSwap() {
   });
 }
 
+async function ensureTrackSpecs(track) {
+  if (!track || (track.sampleRateHz && (track.bitrateKbps || track.bitDepth))) return;
+  try {
+    const res = await invoke("scan_files_metadata", { paths: [track.path] });
+    const fresh = Array.isArray(res) ? res[0] : null;
+    if (fresh) {
+      if (fresh.sampleRateHz) track.sampleRateHz = fresh.sampleRateHz;
+      if (fresh.bitDepth) track.bitDepth = fresh.bitDepth;
+      if (fresh.bitrateKbps) track.bitrateKbps = fresh.bitrateKbps;
+      persistLibrary();
+      if (tracks[currentIndex]?.path === track.path) updateNowPlayingUI();
+    }
+  } catch {}
+}
+
 async function playTrack(index) {
   if (index < 0 || index >= tracks.length) return;
   const track = tracks[index];
@@ -1523,6 +1538,7 @@ async function playTrack(index) {
       updateNowPlayingUI();
       updateActiveTrackHighlight();
     }
+    ensureTrackSpecs(track);
     if (isMiniMode) dropTonearmAfterSwap();
   } catch (error) {
     document.body.classList.remove("changing-track");
@@ -1596,6 +1612,7 @@ function startPolling() {
         if (track) {
           recentPaths = [track.path, ...recentPaths.filter((x) => x !== track.path)];
           persistLibrary();
+          ensureTrackSpecs(track);
         }
         if (currentView === "Recents") {
           renderAll();
