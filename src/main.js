@@ -3809,6 +3809,9 @@ $("audio-device-select").addEventListener("change", async (e) => {
   await invoke("set_audio_device", { deviceName: name }).catch(() => {});
 });
 $("refresh-devices-btn").addEventListener("click", refreshAudioDevices);
+$("open-audio-settings-btn")?.addEventListener("click", () => {
+  invoke("open_audio_settings").catch(() => {});
+});
 
 $("rescan-tags-btn").addEventListener("click", async () => {
   const statusEl = $("rescan-status");

@@ -1,6 +1,6 @@
 # AudioSnob — macOS (Apple Silicon) Port & Task Checklist
 
-> **Current Repo State:** `v1.0.30` on `main`
+> **Current Repo State:** `v1.0.31` on `main`
 > **Apple Silicon CI Build:** [.github/workflows/build-macos.yml](.github/workflows/build-macos.yml) (`macos-latest`, `aarch64-apple-darwin`)
 
 ---
@@ -48,11 +48,11 @@ xattr -cr /Applications/AudioSnob.app
 - [ ] **Window chrome & Stereo/Mini modes on macOS:**
   - Verify frameless window dragging (`start_drag`), custom titlebar buttons, Mini Player (`M`), and 4-unit Stereo Rack (`820×825`) on macOS Retina scaling
   - Adjust titlebar / traffic-light spacing in `index.html` / `src/style.css` if needed for macOS
-- [ ] **macOS Sound Settings shortcut:**
+- [x] **macOS Sound Settings shortcut:**
   - Wire `open_audio_settings` (or equivalent output settings command) in `src-tauri/src/lib.rs` to open macOS Sound Settings (`open x-apple.systempreferences:com.apple.Sound-Settings.extension`)
-- [ ] **Optional macOS Native Integrations:**
-  - Wire `get_system_volume` / `set_system_volume` in `src-tauri/src/lib.rs` using `osascript` or CoreAudio on `#[cfg(target_os = "macos")]`
-  - Test/enable macOS Media Keys & Now Playing (`souvlaki` / `MPNowPlayingInfoCenter`)
+- **Optional macOS Native Integrations:**
+  - [x] Wire `get_system_volume` / `set_system_volume` in `src-tauri/src/lib.rs` using `osascript` or CoreAudio on `#[cfg(target_os = "macos")]`
+  - [ ] Test/enable macOS Media Keys & Now Playing (`souvlaki` / `MPNowPlayingInfoCenter`)
 - [ ] **Optional Local Build & GitHub Release:**
   - Run `npm run tauri build -- --target aarch64-apple-darwin` and verify the `.dmg` in `src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/`
 
@@ -64,3 +64,4 @@ Whenever making code, UI, or config changes, bump the patch version consistently
 2. `src-tauri/tauri.conf.json` (`"version"`)
 3. `src-tauri/Cargo.toml` (`version`)
 4. `index.html` (`.about-row` `<strong>...</strong>`)
+

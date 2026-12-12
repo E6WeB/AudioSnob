@@ -1752,9 +1752,36 @@ fn get_system_volume() -> Result<(f32, bool), String> {
     })
 }
 
-#[cfg(not(target_os = "windows"))]
+#[cfg(target_os = "macos")]
 fn get_system_volume() -> Result<(f32, bool), String> {
-    Err("System volume sync is only supported on Windows".to_string())
+    let output = std::process::Command::new("osascript")
+        .args(["-e", "get volume settings"])
+        .output()
+        .map_err(|e| format!("Failed to run osascript: {e}"))?;
+    if !output.status.success() {
+        return Err(String::from_utf8_lossy(&output.stderr).trim().to_string());
+    }
+    let text = String::from_utf8_lossy(&output.stdout);
+    let mut vol_pct: Option<f32> = None;
+    let mut muted = false;
+    for part in text.split(',') {
+        let part = part.trim();
+        if let Some(val) = part.strip_prefix("output volume:") {
+            let val = val.trim();
+            if val != "missing value" {
+                vol_pct = val.parse::<f32>().ok();
+            }
+        } else if let Some(val) = part.strip_prefix("output muted:") {
+            muted = val.trim() == "true";
+        }
+    }
+    let vol = vol_pct.ok_or_else(|| "macOS output volume unavailable".to_string())?;
+    Ok(((vol / 100.0).clamp(0.0, 1.0), muted))
+}
+
+#[cfg(not(any(target_os = "windows", target_os = "macos")))]
+fn get_system_volume() -> Result<(f32, bool), String> {
+    Err("System volume sync is only supported on Windows and macOS".to_string())
 }
 
 #[cfg(target_os = "windows")]
@@ -1769,7 +1796,27 @@ fn set_system_volume(volume: f32) -> Result<(), String> {
     })
 }
 
-#[cfg(not(target_os = "windows"))]
+#[cfg(target_os = "macos")]
+fn set_system_volume(volume: f32) -> Result<(), String> {
+    let clamped = volume.clamp(0.0, 1.0);
+    let pct = (clamped * 100.0).round() as u8;
+    let mute_clause = if clamped <= 0.001 {
+        "with output muted"
+    } else {
+        "without output muted"
+    };
+    let script = format!("set volume output volume {pct} {mute_clause}");
+    let status = std::process::Command::new("osascript")
+        .args(["-e", &script])
+        .status()
+        .map_err(|e| format!("Failed to run osascript: {e}"))?;
+    if !status.success() {
+        return Err("osascript set volume failed".to_string());
+    }
+    Ok(())
+}
+
+#[cfg(not(any(target_os = "windows", target_os = "macos")))]
 fn set_system_volume(_volume: f32) -> Result<(), String> {
     Ok(())
 }
@@ -2052,6 +2099,31 @@ fn open_visualizers_folder(app: AppHandle) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn open_audio_settings() -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg("x-apple.systempreferences:com.apple.Sound-Settings.extension")
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("control")
+            .args(["mmsys.cpl", "sounds"])
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+    #[cfg(target_os = "linux")]
+    {
+        std::process::Command::new("pavucontrol")
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
 fn set_tray_tooltip(app: AppHandle, text: String) {
     if let Some(tray) = app.tray_by_id("main-tray") {
         let _ = tray.set_tooltip(Some(text));
@@ -2184,6 +2256,7 @@ pub fn run() {
             reveal_in_explorer,
             list_audio_devices,
             set_audio_device,
+            open_audio_settings,
             play_file,
             queue_next_file,
             set_dsp_eq,
