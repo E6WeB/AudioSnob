@@ -4663,3 +4663,80 @@ body.is-playing .stereo-reel {
   font-weight: 700;
   color: var(--stereo-muted);
 }
+
+/* Mobile / Android Responsive Layout */
+@media (max-width: 768px) {
+  .window-controls,
+  #mini-player-btn,
+  .sidebar-resizer,
+  .bottom-resizer {
+    display: none !important;
+  }
+
+  .app-shell {
+    grid-template-columns: 1fr;
+    position: relative;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 34px;
+    left: 0;
+    bottom: 0;
+    width: 240px;
+    z-index: 40;
+    box-shadow: 8px 0 28px rgba(0, 0, 0, 0.45);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  body.sidebar-collapsed .sidebar {
+    transform: translateX(-100%);
+  }
+
+  .browser-header {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
+  .search-wrap input {
+    width: 100%;
+  }
+
+  .detail-drawer {
+    grid-template-columns: 1fr;
+    padding: 12px 14px;
+    gap: 10px;
+    min-height: auto;
+  }
+
+  body.stereo-mode .stereo-shell {
+    overflow-y: auto;
+    height: 100vh;
+    cursor: default;
+  }
+
+  .stereo-rack {
+    height: auto;
+    min-height: 100%;
+    overflow-y: auto;
+  }
+
+  .stereo-mid-cassette,
+  .stereo-bot-vu,
+  .stereo-amp-unit {
+    grid-template-columns: 1fr;
+  }
+
+  .stereo-cassette-window {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .amp-left-cluster,
+  .amp-center-cluster,
+  .amp-right-cluster {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

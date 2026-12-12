@@ -20,11 +20,14 @@ use std::{
     sync::{Arc, Mutex},
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use tauri::{
     menu::{MenuBuilder, MenuItemBuilder},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    AppHandle, Emitter, LogicalSize, Manager, Size, State, WebviewWindow,
+    LogicalSize, Size,
 };
+use tauri::{AppHandle, Emitter, Manager, State, WebviewWindow};
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Shortcut, ShortcutState};
 use walkdir::WalkDir;
 
@@ -1941,6 +1944,7 @@ fn get_playback_status(state: State<'_, AudioState>) -> Result<PlaybackStatus, S
     }
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 fn set_stereo_mode(enabled: bool, window: WebviewWindow) -> Result<(), String> {
     let _ = window.set_always_on_top(false);
@@ -1968,6 +1972,13 @@ fn set_stereo_mode(enabled: bool, window: WebviewWindow) -> Result<(), String> {
     Ok(())
 }
 
+#[cfg(any(target_os = "android", target_os = "ios"))]
+#[tauri::command]
+fn set_stereo_mode(_enabled: bool, _window: WebviewWindow) -> Result<(), String> {
+    Ok(())
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 fn set_mini_mode(enabled: bool, window: WebviewWindow) -> Result<(), String> {
     let _ = window.set_always_on_top(false);
@@ -1995,6 +2006,13 @@ fn set_mini_mode(enabled: bool, window: WebviewWindow) -> Result<(), String> {
     Ok(())
 }
 
+#[cfg(any(target_os = "android", target_os = "ios"))]
+#[tauri::command]
+fn set_mini_mode(_enabled: bool, _window: WebviewWindow) -> Result<(), String> {
+    Ok(())
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 fn set_mini_eq_open(open: bool, window: WebviewWindow) -> Result<(), String> {
     let height = if open { 338.0 } else { 252.0 };
@@ -2003,11 +2021,25 @@ fn set_mini_eq_open(open: bool, window: WebviewWindow) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+#[cfg(any(target_os = "android", target_os = "ios"))]
+#[tauri::command]
+fn set_mini_eq_open(_open: bool, _window: WebviewWindow) -> Result<(), String> {
+    Ok(())
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 fn minimize_window(window: WebviewWindow) -> Result<(), String> {
     window.minimize().map_err(|e| e.to_string())
 }
 
+#[cfg(any(target_os = "android", target_os = "ios"))]
+#[tauri::command]
+fn minimize_window(_window: WebviewWindow) -> Result<(), String> {
+    Ok(())
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 fn toggle_maximize(window: WebviewWindow) -> Result<(), String> {
     if window.is_maximized().map_err(|e| e.to_string())? {
@@ -2017,9 +2049,22 @@ fn toggle_maximize(window: WebviewWindow) -> Result<(), String> {
     }
 }
 
+#[cfg(any(target_os = "android", target_os = "ios"))]
+#[tauri::command]
+fn toggle_maximize(_window: WebviewWindow) -> Result<(), String> {
+    Ok(())
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 fn close_app(window: WebviewWindow) -> Result<(), String> {
     window.close().map_err(|e| e.to_string())
+}
+
+#[cfg(any(target_os = "android", target_os = "ios"))]
+#[tauri::command]
+fn close_app(_window: WebviewWindow) -> Result<(), String> {
+    Ok(())
 }
 
 #[derive(Serialize)]
@@ -2123,6 +2168,7 @@ fn open_audio_settings() -> Result<(), String> {
     Ok(())
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 fn set_tray_tooltip(app: AppHandle, text: String) {
     if let Some(tray) = app.tray_by_id("main-tray") {
@@ -2130,11 +2176,23 @@ fn set_tray_tooltip(app: AppHandle, text: String) {
     }
 }
 
+#[cfg(any(target_os = "android", target_os = "ios"))]
+#[tauri::command]
+fn set_tray_tooltip(_app: AppHandle, _text: String) {}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[tauri::command]
 fn start_drag(window: WebviewWindow) -> Result<(), String> {
     window.start_dragging().map_err(|e| e.to_string())
 }
 
+#[cfg(any(target_os = "android", target_os = "ios"))]
+#[tauri::command]
+fn start_drag(_window: WebviewWindow) -> Result<(), String> {
+    Ok(())
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn setup_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let show_item = MenuItemBuilder::with_id("show", "Show / Focus").build(app)?;
     let mini_item = MenuItemBuilder::with_id("mini", "Toggle Mini Player").build(app)?;
@@ -2210,6 +2268,7 @@ fn setup_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn setup_media_keys(app: &AppHandle) {
     let bindings = [
         (Code::MediaPlayPause, "play-pause"),
@@ -2232,17 +2291,24 @@ fn setup_media_keys(app: &AppHandle) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let mut builder = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        .manage(AudioState::default())
-        .setup(|app| {
-            if let Err(err) = setup_tray(app.handle()) {
-                eprintln!("Tray setup failed: {err}");
-            }
-            setup_media_keys(app.handle());
-            Ok(())
-        })
+        .manage(AudioState::default());
+
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    {
+        builder = builder
+            .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+            .setup(|app| {
+                if let Err(err) = setup_tray(app.handle()) {
+                    eprintln!("Tray setup failed: {err}");
+                }
+                setup_media_keys(app.handle());
+                Ok(())
+            });
+    }
+
+    builder
         .invoke_handler(tauri::generate_handler![
             scan_folder,
             scan_files_metadata,
