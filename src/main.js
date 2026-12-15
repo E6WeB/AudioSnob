@@ -29,10 +29,12 @@ const THEMES = [
   { id: "y2k-cyan", name: "Graphite & Oceanic", swatches: ["#212529", "#4B4E53", "#006994"] },
   { id: "villain-crimson", name: "Mocha & Crimson", swatches: ["#2B1810", "#4A2C2A", "#990012"] },
   { id: "dusty-blush", name: "Charcoal & Dusty Blush", swatches: ["#212529", "#4B4E53", "#D8A4A4"] },
+  { id: "matrix", name: "The Matrix", swatches: ["#030A04", "#071409", "#00FF41"] },
   { id: "lab-silver", name: "Lab Coat Silver", swatches: ["#d4dde6", "#eef3f8", "#0ea5e9"] },
 ];
 
 const ACCENT_PRESETS = [
+  { name: "Matrix Green", hex: "#00FF41" },
   { name: "Oceanic Blue", hex: "#006994" },
   { name: "Deep Teal", hex: "#014D4E" },
   { name: "Marigold", hex: "#EAA221" },
@@ -875,8 +877,6 @@ function updateNowPlayingUI() {
     $("mini-artist-album").textContent = "AudioSnob";
     $("mini-title").textContent = emptySub;
     $("mini-play").textContent = "▶";
-    if ($("stereo-vfd-title")) $("stereo-vfd-title").textContent = "READY — SELECT A TRACK";
-    if ($("stereo-vfd-artist")) $("stereo-vfd-artist").textContent = "AUDIOSNOB HI-FI COMPONENT SYSTEM";
     if ($("stereo-cassette-artist")) $("stereo-cassette-artist").textContent = "AUDIOSNOB";
     if ($("stereo-vfd-kbps")) $("stereo-vfd-kbps").textContent = "KBPS: ---";
     if ($("stereo-vfd-khz")) $("stereo-vfd-khz").textContent = "KHZ: --.-";
@@ -916,8 +916,6 @@ function updateNowPlayingUI() {
   $("mini-artist-album").textContent = track.album ? `${artist} — ${track.album}` : artist;
   $("mini-title").textContent = title;
   $("mini-play").textContent = playGlyph;
-  if ($("stereo-vfd-title")) $("stereo-vfd-title").textContent = title.toUpperCase();
-  if ($("stereo-vfd-artist")) $("stereo-vfd-artist").textContent = (track.album ? `${artist} — ${track.album}` : artist).toUpperCase();
   if ($("stereo-cassette-artist")) $("stereo-cassette-artist").textContent = artist.toUpperCase();
   if ($("stereo-vfd-kbps")) {
     let kbps = track.bitrateKbps;
@@ -961,8 +959,22 @@ function syncSeekUI(positionSecs, durationSecs) {
     $("duration").textContent = durText;
     $("mini-duration").textContent = durText;
   }
+  const resolvedDur = $("duration").textContent || "--:--";
+  const durSecsNum = Number($("seek-slider").max) || 0;
+  const remSecs = Math.max(0, durSecsNum - (positionSecs || 0));
+  const totalDisplay = stereoShowRemaining && durSecsNum > 0 ? `-${formatTime(remSecs)}` : resolvedDur;
   if ($("stereo-vfd-time")) {
-    $("stereo-vfd-time").textContent = `${elapsedText} / ${$("duration").textContent || "--:--"}`;
+    $("stereo-vfd-time").textContent = `${elapsedText} / ${resolvedDur}`;
+  }
+  if ($("stereo-seek-elapsed")) {
+    $("stereo-seek-elapsed").textContent = elapsedText;
+  }
+  if ($("stereo-seek-total")) {
+    $("stereo-seek-total").textContent = totalDisplay;
+  }
+  if ($("stereo-tape-counter")) {
+    const countVal = Math.max(0, Math.floor((positionSecs || 0) - stereoTapeOffset));
+    $("stereo-tape-counter").textContent = String(countVal % 10000).padStart(4, "0");
   }
   const dur = Number($("seek-slider").max) || 0;
   const pct = dur > 0 ? Math.max(0, Math.min(1, (positionSecs || 0) / dur)) : 0;
@@ -1233,6 +1245,12 @@ const EQ_STYLES = [
     group: "Vertical Bars",
     name: "Floating Bars",
     desc: "Hovering frequency bars with trailing peak-hold caps.",
+  },
+  {
+    id: "matrix",
+    group: "Vertical Bars",
+    name: "Matrix Rain",
+    desc: "Falling phosphor-green digital rain columns reactive to the audio spectrum.",
   },
   {
     id: "sharpbars",
@@ -1941,6 +1959,7 @@ function syncVolumeUI(pct, muted = false) {
   const icon = displayPct === 0 ? "🔇" : displayPct < 40 ? "🔉" : "🔊";
   $("mute-btn").textContent = icon;
   $("mini-mute").textContent = icon;
+  if ($("stereo-mute-btn")) $("stereo-mute-btn").classList.toggle("active", displayPct === 0);
   if (clamped > 0 && !muted) lastVolume = clamped;
 }
 
@@ -2206,6 +2225,12 @@ const eqRightTargets = new Float32Array(14).fill(0.04);
 const eqWave = new Float32Array(64).fill(0);
 const eqWaveTargets = new Float32Array(64).fill(0);
 let eqPollTimer = null;
+const matrixDrops = Array.from({ length: 44 }, (_, i) => ({
+  y: (i * 0.37) % 1,
+  speed: 0.25 + ((i * 19) % 10) * 0.03,
+  seed: i * 17 + 3,
+}));
+const MATRIX_GLYPHS = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789";
 
 function buildEqPalette(accentHex, textHex) {
   const m = /^#?([0-9a-f]{6})$/i.exec(accentHex.trim());
@@ -2480,13 +2505,20 @@ function renderEqOnCanvas(canvas, accent, textColor) {
       ctx.beginPath();
       ctx.roundRect(lx, y, lw, barH, radius);
       ctx.fill();
+      ctx.fillStyle = pal.peak;
+      ctx.globalAlpha = 0.85;
+      ctx.fillRect(inward ? Math.min(midX - 6, lx + lw + 2) : Math.max(2, lx - 3), y, 2, barH);
 
       const rw = Math.max(4, eqRightBars[i] * maxHalfW);
       const rx = inward ? w - 4 - rw : midX + 6;
       ctx.fillStyle = rightGrad;
+      ctx.globalAlpha = 0.92;
       ctx.beginPath();
       ctx.roundRect(rx, y, rw, barH, radius);
       ctx.fill();
+      ctx.fillStyle = pal.peak;
+      ctx.globalAlpha = 0.85;
+      ctx.fillRect(inward ? Math.max(midX + 4, rx - 4) : Math.min(w - 3, rx + rw + 2), y, 2, barH);
     }
   } else if (eqStyle === "oscilloscope") {
     // CRT graticule grid + center crosshairs
@@ -2532,17 +2564,39 @@ function renderEqOnCanvas(canvas, accent, textColor) {
     const gap = 5;
     const barW = (w - gap * (count - 1)) / count;
     const cy = h / 2;
+    ctx.strokeStyle = pal.mid;
+    ctx.globalAlpha = 0.22;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, cy);
+    ctx.lineTo(w, cy);
+    ctx.stroke();
+
     for (let i = 0; i < count; i++) {
       const halfH = Math.max(2, eqBars[i] * (cy - 4));
+      const peakH = Math.max(halfH, eqPeaks[i] * (cy - 4));
       const x = i * (barW + gap);
       ctx.fillStyle = vertGrad;
       ctx.globalAlpha = 0.9;
       ctx.beginPath();
       ctx.roundRect(x, cy - halfH, barW, halfH * 2, 3);
       ctx.fill();
+
+      ctx.fillStyle = pal.peak;
+      ctx.globalAlpha = 0.85;
+      ctx.fillRect(x, cy - peakH - 2, barW, 1.8);
+      ctx.fillRect(x, cy + peakH + 0.5, barW, 1.8);
     }
   } else if (eqStyle === "wavefill") {
     const cy = h / 2;
+    ctx.strokeStyle = pal.mid;
+    ctx.globalAlpha = 0.18;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, cy);
+    ctx.lineTo(w, cy);
+    ctx.stroke();
+
     ctx.beginPath();
     ctx.moveTo(0, cy);
     for (let i = 0; i < eqWave.length; i++) {
@@ -2567,10 +2621,56 @@ function renderEqOnCanvas(canvas, accent, textColor) {
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
+    ctx.save();
     ctx.strokeStyle = horizGrad;
+    ctx.shadowColor = pal.high;
+    ctx.shadowBlur = 8;
     ctx.lineWidth = 2;
     ctx.globalAlpha = 0.96;
     ctx.stroke();
+    ctx.restore();
+  } else if (eqStyle === "matrix") {
+    ctx.fillStyle = "#020803";
+    ctx.fillRect(0, 0, w, h);
+
+    const cols = Math.min(matrixDrops.length, Math.max(16, Math.floor(w / 14)));
+    const colW = w / cols;
+    const stepY = Math.max(9, Math.min(13, Math.round(h / 9)));
+    const rows = Math.max(4, Math.ceil(h / stepY));
+    ctx.font = `bold ${stepY - 1}px monospace`;
+    ctx.textAlign = "center";
+
+    for (let c = 0; c < cols; c++) {
+      const barIdx = Math.min(count - 1, Math.floor((c / cols) * count));
+      const energy = isPlaying ? eqBars[barIdx] : 0.06;
+      const drop = matrixDrops[c];
+      drop.y = (drop.y + (0.003 + energy * 0.014) * drop.speed) % 1.35;
+
+      const headRow = Math.floor(drop.y * rows);
+      const tailLen = Math.max(3, Math.round(3 + energy * 7));
+      const x = c * colW + colW * 0.5;
+
+      for (let t = 0; t < tailLen; t++) {
+        const r = headRow - t;
+        if (r < 0 || r >= rows) continue;
+        const gy = (r + 0.85) * stepY;
+        const gIdx = Math.abs(drop.seed + r * 7 + (isPlaying ? Math.floor(performance.now() / 220) : 0)) % MATRIX_GLYPHS.length;
+        const ch = MATRIX_GLYPHS[gIdx];
+        if (t === 0) {
+          ctx.fillStyle = "#E8FFE8";
+          ctx.shadowColor = "#00FF41";
+          ctx.shadowBlur = 8;
+          ctx.globalAlpha = 0.95;
+        } else {
+          ctx.fillStyle = "#00FF41";
+          ctx.shadowBlur = 0;
+          ctx.globalAlpha = Math.max(0.08, (1 - t / tailLen) * (0.45 + energy * 0.55));
+        }
+        ctx.fillText(ch, x, gy);
+      }
+    }
+    ctx.shadowBlur = 0;
+    ctx.textAlign = "left";
   } else if (eqStyle === "vu") {
     const segs = 22;
     const gap = 3;
@@ -2696,7 +2796,8 @@ function renderEqOnCanvas(canvas, accent, textColor) {
     ctx.fillText("W(8Ω)", padX, yScale);
     const marks = ["0.001", "0.01", "0.1", "1", "10", "60"];
     marks.forEach((m, idx) => {
-      const mx = barX + (idx / (marks.length - 1)) * (barW - 18);
+      const startOffset = barX + 16;
+      const mx = startOffset + (idx / (marks.length - 1)) * (barW - 34);
       ctx.fillText(m, mx, yScale);
     });
   } else if (eqStyle === "segmented") {
@@ -2708,17 +2809,17 @@ function renderEqOnCanvas(canvas, accent, textColor) {
     for (let i = 0; i < count; i++) {
       const lit = Math.max(1, Math.round(eqBars[i] * maxSegs));
       const x = i * (barW + gapX);
-      for (let s = 0; s < lit; s++) {
+      for (let s = 0; s < maxSegs; s++) {
         const y = h - 2 - (s + 1) * segH - s * segGap;
         ctx.fillStyle = s >= maxSegs - 2 ? pal.peak : s >= Math.floor(maxSegs * 0.55) ? pal.high : pal.mid;
-        ctx.globalAlpha = 0.92;
+        ctx.globalAlpha = s < lit ? 0.92 : 0.08;
         ctx.beginPath();
         ctx.roundRect(x, y, barW, segH, 1.5);
         ctx.fill();
       }
       const peakY = Math.max(2, h - eqPeaks[i] * (h - 6) - 3);
       ctx.fillStyle = pal.peak;
-      ctx.globalAlpha = 0.85;
+      ctx.globalAlpha = 0.9;
       ctx.fillRect(x, peakY, barW, 2);
     }
   } else if (eqStyle === "floatingbars") {
@@ -2730,6 +2831,11 @@ function renderEqOnCanvas(canvas, accent, textColor) {
       const barH = Math.max(6, eqBars[i] * (h - 14) * 0.68);
       const y = Math.min(h - barH - 4, peakY + 4);
 
+      // Vertical slider rail behind each floating bar
+      ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+      ctx.globalAlpha = 1;
+      ctx.fillRect(x + barW * 0.42, 3, Math.max(1.5, barW * 0.16), h - 6);
+
       ctx.fillStyle = vertGrad;
       ctx.globalAlpha = 0.92;
       ctx.beginPath();
@@ -2737,7 +2843,7 @@ function renderEqOnCanvas(canvas, accent, textColor) {
       ctx.fill();
 
       ctx.fillStyle = pal.peak;
-      ctx.globalAlpha = 0.85;
+      ctx.globalAlpha = 0.88;
       ctx.beginPath();
       ctx.roundRect(x, peakY, barW, 2.5, 1.25);
       ctx.fill();
@@ -2750,20 +2856,26 @@ function renderEqOnCanvas(canvas, accent, textColor) {
     const barW = Math.max(2, (groupW - innerGap) / 2);
     for (let i = 0; i < chCount; i++) {
       const gx = i * (groupW + groupGap);
-      const lh = Math.max(4, eqLeftBars[i] * (h - 8));
-      const rh = Math.max(4, eqRightBars[i] * (h - 8));
+      const lh = Math.max(4, eqLeftBars[i] * (h - 10));
+      const rh = Math.max(4, eqRightBars[i] * (h - 10));
 
       ctx.fillStyle = vertGrad;
       ctx.globalAlpha = 0.94;
       ctx.beginPath();
       ctx.roundRect(gx, h - lh, barW, lh, 2.5);
       ctx.fill();
+      ctx.fillStyle = pal.peak;
+      ctx.globalAlpha = 0.85;
+      ctx.fillRect(gx, Math.max(2, h - lh - 3), barW, 2);
 
       ctx.fillStyle = pal.high;
-      ctx.globalAlpha = 0.72;
+      ctx.globalAlpha = 0.74;
       ctx.beginPath();
       ctx.roundRect(gx + barW + innerGap, h - rh, barW, rh, 2.5);
       ctx.fill();
+      ctx.fillStyle = pal.peak;
+      ctx.globalAlpha = 0.85;
+      ctx.fillRect(gx + barW + innerGap, Math.max(2, h - rh - 3), barW, 2);
     }
   } else if (eqStyle === "sharpbars") {
     const cols = 18;
@@ -3079,10 +3191,11 @@ function drawAnalogVuMeter(canvas, level, inkColor, needleColor) {
   ctx.clearRect(0, 0, w, h);
 
   const cx = w / 2;
-  const cy = h + 46;
-  const arcR = cy - 30;
-  const startAng = Math.PI * 1.25;
-  const endAng = Math.PI * 1.75;
+  const cy = h - 2;
+  const rx = Math.round(w * 0.365);
+  const ry = h - 38;
+  const startAng = Math.PI * 1.2;
+  const endAng = Math.PI * 1.8;
   const span = endAng - startAng;
 
   // Top-left & top-right VU labels + Peak LED
@@ -3114,14 +3227,14 @@ function drawAnalogVuMeter(canvas, level, inkColor, needleColor) {
   ctx.lineWidth = 1.6;
   ctx.globalAlpha = 0.82;
   ctx.beginPath();
-  ctx.arc(cx, cy, arcR, startAng, zeroAng);
+  ctx.ellipse(cx, cy, rx, ry, 0, startAng, zeroAng);
   ctx.stroke();
 
   ctx.strokeStyle = "#dc2626";
   ctx.lineWidth = 3.5;
   ctx.globalAlpha = 0.92;
   ctx.beginPath();
-  ctx.arc(cx, cy, arcR, zeroAng, endAng);
+  ctx.ellipse(cx, cy, rx, ry, 0, zeroAng, endAng);
   ctx.stroke();
 
   // dB scale ticks and numbers (-20, -10, -7, -5, -3, -2, -1, 0, +1, +2, +3)
@@ -3144,19 +3257,18 @@ function drawAnalogVuMeter(canvas, level, inkColor, needleColor) {
   ctx.textBaseline = "middle";
   dbMarks.forEach((m) => {
     const a = startAng + span * m.r;
-    const rInner = arcR;
-    const rOuter = arcR + 9;
-    const rText = arcR + 20;
+    const cosA = Math.cos(a);
+    const sinA = Math.sin(a);
     ctx.strokeStyle = m.red ? "#dc2626" : inkColor;
     ctx.lineWidth = 1.4;
     ctx.globalAlpha = 0.88;
     ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(a) * rInner, cy + Math.sin(a) * rInner);
-    ctx.lineTo(cx + Math.cos(a) * rOuter, cy + Math.sin(a) * rOuter);
+    ctx.moveTo(cx + cosA * rx, cy + sinA * ry);
+    ctx.lineTo(cx + cosA * (rx + 10), cy + sinA * (ry + 8));
     ctx.stroke();
 
     ctx.fillStyle = m.red ? "#dc2626" : inkColor;
-    ctx.fillText(m.label, cx + Math.cos(a) * rText, cy + Math.sin(a) * rText);
+    ctx.fillText(m.label, cx + cosA * (rx + 22), cy + sinA * (ry + 18));
   });
 
   // Inner percentage dots & labels (0, 20, 40, 60, 80, 100)
@@ -3171,31 +3283,50 @@ function drawAnalogVuMeter(canvas, level, inkColor, needleColor) {
   ctx.font = "700 10px Segoe UI, sans-serif";
   pctMarks.forEach((p) => {
     const a = startAng + span * p.r;
-    const rDot = arcR - 6;
-    const rPct = arcR - 17;
+    const cosA = Math.cos(a);
+    const sinA = Math.sin(a);
     ctx.fillStyle = inkColor;
     ctx.globalAlpha = 0.8;
     ctx.beginPath();
-    ctx.arc(cx + Math.cos(a) * rDot, cy + Math.sin(a) * rDot, 1.8, 0, Math.PI * 2);
+    ctx.arc(cx + cosA * (rx - 7), cy + sinA * (ry - 6), 1.8, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillText(p.label, cx + Math.cos(a) * rPct, cy + Math.sin(a) * rPct);
+    ctx.fillText(p.label, cx + cosA * (rx - 19), cy + sinA * (ry - 15));
   });
 
-  // Swinging needle from pivot center (cx, cy), drawn cleanly across the meter face
+  // Swinging needle from exact center (cx, cy) of the bottom half-circle pivot cap
   const needleAng = startAng + span * clamped;
   ctx.strokeStyle = needleColor;
   ctx.lineWidth = 2.6;
   ctx.globalAlpha = 0.96;
   ctx.beginPath();
   ctx.moveTo(cx, cy);
-  ctx.lineTo(cx + Math.cos(needleAng) * (arcR + 10), cy + Math.sin(needleAng) * (arcR + 10));
+  ctx.lineTo(cx + Math.cos(needleAng) * (rx + 10), cy + Math.sin(needleAng) * (ry + 8));
   ctx.stroke();
 
   ctx.fillStyle = inkColor;
-  ctx.globalAlpha = 0.92;
+  ctx.globalAlpha = 0.94;
   ctx.beginPath();
-  ctx.arc(cx, h - 1, 7, Math.PI, 0);
+  ctx.arc(cx, cy, 7.5, Math.PI, 0);
   ctx.fill();
+}
+
+let cachedEqTheme = null;
+let cachedEqThemeAt = 0;
+
+function getEqThemeColors() {
+  const now = performance.now();
+  if (cachedEqTheme && now - cachedEqThemeAt < 500) return cachedEqTheme;
+  const styles = getComputedStyle(document.documentElement);
+  const accent = styles.getPropertyValue("--accent").trim() || "#ff5a4e";
+  const textColor = styles.getPropertyValue("--text-primary").trim() || "#ffffff";
+  const unit = document.querySelector(".stereo-unit");
+  const uStyles = unit ? getComputedStyle(unit) : styles;
+  const vfdAccent = uStyles.getPropertyValue("--stereo-vfd-accent").trim() || textColor;
+  const vuInk = uStyles.getPropertyValue("--stereo-vu-ink").trim() || "#222222";
+  const vuNeedle = accent || uStyles.getPropertyValue("--stereo-vu-needle").trim() || "#dc2626";
+  cachedEqTheme = { accent, textColor, vfdAccent, vuInk, vuNeedle };
+  cachedEqThemeAt = now;
+  return cachedEqTheme;
 }
 
 function drawMiniEq() {
@@ -3203,9 +3334,7 @@ function drawMiniEq() {
     miniEqRaf = null;
     return;
   }
-  const styles = getComputedStyle(document.documentElement);
-  const accent = styles.getPropertyValue("--accent").trim() || "#ff5a4e";
-  const textColor = styles.getPropertyValue("--text-primary").trim() || "#ffffff";
+  const { accent, textColor, vfdAccent, vuInk, vuNeedle } = getEqThemeColors();
   const count = eqBars.length;
   const gain = getEqSensitivityGain();
 
@@ -3231,17 +3360,12 @@ function drawMiniEq() {
   if (miniEqOpen) renderEqOnCanvas($("mini-eq-canvas"), accent, textColor);
   if (desktopEqOpen && !isMiniMode && !isStereoMode) renderEqOnCanvas($("desktop-eq-canvas"), accent, textColor);
   if (isStereoMode) {
-    const unit = document.querySelector(".stereo-unit");
-    const uStyles = unit ? getComputedStyle(unit) : styles;
-    const vfdAccent = uStyles.getPropertyValue("--stereo-vfd-accent").trim() || textColor;
-    const vuInk = uStyles.getPropertyValue("--stereo-vu-ink").trim() || "#222222";
-    const vuNeedle = accent || uStyles.getPropertyValue("--stereo-vu-needle").trim() || "#dc2626";
     renderEqOnCanvas($("stereo-vfd-canvas"), accent, vfdAccent);
     const avgL = eqLeftBars.reduce((a, b) => a + b, 0) / eqLeftBars.length;
     const avgR = eqRightBars.reduce((a, b) => a + b, 0) / eqRightBars.length;
     drawAnalogVuMeter($("stereo-vu-left"), Math.min(1, avgL * 1.45), vuInk, vuNeedle);
     drawAnalogVuMeter($("stereo-vu-right"), Math.min(1, avgR * 1.45), vuInk, vuNeedle);
-    drawAmpFluoroscanVfd($("stereo-amp-vfd"));
+    drawAmpFluoroscanVfd($("stereo-amp-vfd"), stereoUxDesign === "silver-sa7800" ? "#38bdf8" : accent);
   }
   miniEqRaf = requestAnimationFrame(drawMiniEq);
 }
@@ -3331,6 +3455,11 @@ $("mini-player-sidebar").addEventListener("click", () => setMiniMode(true));
 $("stereo-player-btn")?.addEventListener("click", () => setStereoMode(true));
 $("stereo-player-sidebar")?.addEventListener("click", () => setStereoMode(true));
 $("stereo-to-desktop")?.addEventListener("click", () => setStereoMode(false));
+$("stereo-to-settings")?.addEventListener("click", async () => {
+  await setStereoMode(false);
+  currentView = "Settings";
+  renderAll();
+});
 $("stereo-to-mini")?.addEventListener("click", () => setMiniMode(true));
 $("stereo-play")?.addEventListener("click", () => $("play-pause")?.click());
 $("stereo-prev")?.addEventListener("click", () => $("previous")?.click());
@@ -3384,13 +3513,48 @@ $("mini-player-shell").addEventListener("mousedown", (e) => {
   if (e.target.closest("button, input, select, a")) return;
   invoke("start_drag").catch(() => { });
 });
+let stereoShowRemaining = false;
+let stereoTapeOffset = 0;
+
+$("stereo-tape-rst")?.addEventListener("click", () => {
+  stereoTapeOffset = Math.floor(Number($("seek-slider")?.value || 0));
+  if ($("stereo-tape-counter")) $("stereo-tape-counter").textContent = "0000";
+});
+
+$("stereo-rem-btn")?.addEventListener("click", (e) => {
+  stereoShowRemaining = !stereoShowRemaining;
+  e.currentTarget.classList.toggle("active", stereoShowRemaining);
+  e.currentTarget.setAttribute("aria-pressed", String(stereoShowRemaining));
+  syncTimeUI(Number($("seek-slider")?.value || 0));
+});
+
+$("stereo-mute-btn")?.addEventListener("click", () => {
+  $("mute-btn")?.click();
+});
+
+$("stereo-dolby-btn")?.addEventListener("click", (e) => {
+  const next = !e.currentTarget.classList.contains("active");
+  e.currentTarget.classList.toggle("active", next);
+  e.currentTarget.setAttribute("aria-pressed", String(next));
+  // Subtle Dolby NR warm contour (gentle high-frequency roll-off + low warmth)
+  dspEqGains[1] = next ? 2 : 0;
+  dspEqGains[8] = next ? -2.5 : 0;
+  dspEqGains[9] = next ? -3.5 : 0;
+  if (next && !dspEqEnabled) {
+    dspEqEnabled = true;
+    if ($("dsp-eq-toggle")) $("dsp-eq-toggle").checked = true;
+  }
+  renderDspEqRack();
+  applyDspEq();
+});
+
 $("stereo-player-shell")?.addEventListener("mousedown", (e) => {
   if (e.button !== 0) return;
   if (e.target.closest("button, input, select, a, label, .amp-knob")) return;
   invoke("start_drag").catch(() => { });
 });
 
-function drawAmpFluoroscanVfd(canvas) {
+function drawAmpFluoroscanVfd(canvas, vfdColor = "#38bdf8") {
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   const w = canvas.width;
@@ -3402,24 +3566,28 @@ function drawAmpFluoroscanVfd(canvas) {
   ctx.fillRect(0, 0, w, h);
 
   // Subtle top header label
-  ctx.font = "bold 8px monospace";
-  ctx.fillStyle = "rgba(125, 211, 252, 0.85)";
-  ctx.fillText("AUDIOSNOB AMP", 10, 13);
-  ctx.fillStyle = isPlaying ? "#38bdf8" : "rgba(125, 211, 252, 0.5)";
+  ctx.font = "bold 8.5px monospace";
+  ctx.fillStyle = vfdColor;
+  ctx.globalAlpha = 0.85;
+  ctx.fillText("AUDIOSNOB HI-FI", 10, 13);
+  ctx.globalAlpha = isPlaying ? 0.95 : 0.48;
   const statusTxt = isPlaying ? "● STEREO" : "STANDBY";
   const stW = ctx.measureText(statusTxt).width;
   ctx.fillText(statusTxt, w - 10 - stW, 13);
 
   // Thin divider rule
-  ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+  ctx.globalAlpha = 0.24;
   ctx.fillRect(10, 18, w - 20, 1);
+  ctx.globalAlpha = 1;
 
   const track = currentIndex >= 0 && currentIndex < tracks.length ? tracks[currentIndex] : null;
   const artist = (track?.artist || "AUDIOSNOB").toUpperCase();
+  const album = (track?.album || "").trim().toUpperCase();
   const title = (track?.title || "SELECT A TRACK").toUpperCase();
+  const parts = album ? [artist, album, title] : [artist, title];
   const marqueeText = track
-    ? `♫  ${artist}  —  ${title}     •     `
-    : "AUDIOSNOB INTEGRATED AMPLIFIER  •  READY     •     ";
+    ? `♫  ${parts.join("  |  ")}     |     `
+    : "AUDIOSNOB HI-FI  |  READY     |     ";
 
   ctx.save();
   ctx.beginPath();
@@ -3431,8 +3599,8 @@ function drawAmpFluoroscanVfd(canvas) {
   const speed = 34; // px/sec
   const offset = ((performance.now() / 1000) * speed) % textW;
 
-  ctx.fillStyle = "#7dd3fc";
-  ctx.shadowColor = "#38bdf8";
+  ctx.fillStyle = vfdColor;
+  ctx.shadowColor = vfdColor;
   ctx.shadowBlur = 7;
   const yPos = 41;
   ctx.fillText(marqueeText, 10 - offset, yPos);
@@ -3589,6 +3757,27 @@ function drawAmpFluoroscanVfd(canvas) {
     } else {
       applyVolume(ampPreMuteVol);
     }
+  });
+
+  document.querySelectorAll(".amp-eq-fader").forEach((fader) => {
+    const band = Number(fader.dataset.band);
+    if (!Number.isFinite(band)) return;
+    fader.addEventListener("input", () => {
+      dspEqGains[band] = Number(fader.value) || 0;
+      if (!dspEqEnabled) {
+        dspEqEnabled = true;
+        if ($("dsp-eq-toggle")) $("dsp-eq-toggle").checked = true;
+        $("amp-sw-tone")?.classList.add("on");
+      }
+      renderDspEqRack();
+      applyDspEq();
+    });
+    fader.addEventListener("dblclick", () => {
+      fader.value = "0";
+      dspEqGains[band] = 0;
+      renderDspEqRack();
+      applyDspEq();
+    });
   });
 })();
 
@@ -4270,6 +4459,10 @@ function renderDspEqRack() {
   const presetSel = $("dsp-eq-preset");
   if (toggle) toggle.checked = dspEqEnabled;
   if (presetSel && DSP_EQ_PRESETS[dspEqPreset]) presetSel.value = dspEqPreset;
+  document.querySelectorAll(".amp-eq-fader").forEach((fader) => {
+    const b = Number(fader.dataset.band);
+    if (Number.isFinite(b)) fader.value = String(dspEqGains[b] || 0);
+  });
   if (!rack) return;
   rack.innerHTML = "";
   DSP_EQ_FREQS.forEach((label, idx) => {

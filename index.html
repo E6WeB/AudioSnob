@@ -569,7 +569,7 @@
                 A modern Windows music player for people who have standards. Your music, your library, your rules. No subscriptions. No nonsense.
               </p>
               <div class="about-list">
-                <div class="about-row"><span>Version</span><strong>1.0.37</strong></div>
+                <div class="about-row"><span>Version</span><strong>1.0.51</strong></div>
                 <div class="about-row"><span>Engine</span><strong>Tauri 2 · Rust · Rodio · Lofty</strong></div>
                 <div class="about-row"><span>Supported Formats</span><strong>MP3, FLAC, WAV, AAC, OGG, M4A</strong></div>
                 <div class="about-row"><span>Library Storage</span><strong>Local AppData (library.json)</strong></div>
@@ -685,6 +685,7 @@
             <div class="stereo-unit-actions">
               <button class="stereo-btn-sm" id="stereo-to-mini" title="Switch to Mini Player">▣ Mini</button>
               <button class="stereo-btn-sm" id="stereo-to-desktop" title="Return to Library">⤢ Library</button>
+              <button class="stereo-btn-sm" id="stereo-to-settings" title="Open Settings" aria-label="Settings">⚙</button>
             </div>
           </div>
         </div>
@@ -726,7 +727,7 @@
                   <span class="cassette-pin"></span>
                 </div>
               </div>
-              <div class="cassette-door-bar" aria-hidden="true">Soft Touch Cassette Deck</div>
+              <div class="cassette-door-bar" aria-hidden="true">Serving Audio With A Attitude!</div>
               <div class="cassette-door-arrow" aria-hidden="true">⇨</div>
             </div>
             <div class="stereo-transport">
@@ -736,23 +737,41 @@
               <button class="stereo-key" id="stereo-next" title="Next">⏭</button>
               <button class="stereo-key" id="stereo-shuffle" title="Shuffle" aria-label="Shuffle">⤨</button>
               <button class="stereo-key" id="stereo-repeat" title="Repeat" aria-label="Repeat">↻</button>
+              <button class="stereo-key" id="stereo-eject" title="Eject" aria-label="Eject">⏏</button>
             </div>
           </div>
 
           <div class="stereo-mid-controls">
-            <div class="stereo-vfd stereo-vfd-compact">
-              <div class="stereo-vfd-track">
-                <div class="stereo-vfd-title" id="stereo-vfd-title">READY — SELECT A TRACK</div>
-                <div class="stereo-vfd-artist" id="stereo-vfd-artist">AUDIOSNOB HI-FI COMPONENT SYSTEM</div>
+            <div class="amp-vfd-bezel deck-vfd-bezel">
+              <canvas id="stereo-amp-vfd" width="420" height="58"></canvas>
+            </div>
+
+            <div class="stereo-deck-strip">
+              <div class="tape-counter-wrap">
+                <span class="tape-counter-label">TAPE</span>
+                <div class="tape-counter-box" id="stereo-tape-counter" title="Mechanical Tape Counter">0000</div>
+                <button type="button" class="tape-counter-rst" id="stereo-tape-rst" title="Reset Tape Counter">RST</button>
+              </div>
+              <div class="stereo-deck-switches">
+                <button type="button" class="stereo-deck-pill" id="stereo-dolby-btn" title="Dolby NR Contour (Warm EQ)" aria-pressed="false">
+                  <span class="deck-led"></span>DOLBY NR
+                </button>
+                <button type="button" class="stereo-deck-pill" id="stereo-rem-btn" title="Toggle Remaining Time" aria-pressed="false">
+                  <span class="deck-led"></span>REM TIME
+                </button>
+                <button type="button" class="stereo-deck-pill" id="stereo-mute-btn" title="Mute Audio" aria-pressed="false">
+                  <span class="deck-led"></span>MUTE
+                </button>
               </div>
             </div>
 
             <div class="stereo-seek-row">
+              <span class="stereo-seek-time" id="stereo-seek-elapsed">0:00</span>
               <input type="range" id="stereo-seek" class="stereo-seek-slider" min="0" max="100" step="0.1" value="0" aria-label="Stereo seek" />
+              <span class="stereo-seek-time" id="stereo-seek-total">0:00</span>
             </div>
 
             <div class="stereo-controls-row">
-              <button class="stereo-key" id="stereo-eject" title="Eject" aria-label="Eject">⏏</button>
               <div class="stereo-vol-wrap">
                 <span class="stereo-vol-label">VOL</span>
                 <input type="range" id="stereo-volume" class="stereo-vol-slider" min="0" max="100" step="1" value="85" aria-label="Stereo master volume" />
@@ -798,8 +817,13 @@
               <span class="amp-label">PHONES</span>
               <span class="amp-jack-ring"></span>
             </div>
-            <div class="amp-vfd-bezel">
-              <canvas id="stereo-amp-vfd" width="236" height="58"></canvas>
+            <div class="amp-mini-eq" id="amp-mini-eq" aria-label="Mini 5-Band Hardware Equalizer">
+              <div class="amp-eq-scale" aria-hidden="true"><span>+12</span><span>0</span><span>-12</span></div>
+              <div class="amp-eq-band"><input type="range" class="amp-eq-fader" data-band="1" min="-12" max="12" step="0.5" value="0" aria-label="60Hz EQ" title="60Hz (double-click to reset)" /><span>60Hz</span></div>
+              <div class="amp-eq-band"><input type="range" class="amp-eq-fader" data-band="3" min="-12" max="12" step="0.5" value="0" aria-label="250Hz EQ" title="250Hz (double-click to reset)" /><span>250Hz</span></div>
+              <div class="amp-eq-band"><input type="range" class="amp-eq-fader" data-band="5" min="-12" max="12" step="0.5" value="0" aria-label="1kHz EQ" title="1kHz (double-click to reset)" /><span>1kHz</span></div>
+              <div class="amp-eq-band"><input type="range" class="amp-eq-fader" data-band="7" min="-12" max="12" step="0.5" value="0" aria-label="4kHz EQ" title="4kHz (double-click to reset)" /><span>4kHz</span></div>
+              <div class="amp-eq-band"><input type="range" class="amp-eq-fader" data-band="9" min="-12" max="12" step="0.5" value="0" aria-label="16kHz EQ" title="16kHz (double-click to reset)" /><span>16kHz</span></div>
             </div>
           </div>
 
@@ -982,14 +1006,6 @@
       <div class="mini-eq-drawer" id="mini-eq-drawer" hidden>
         <canvas id="mini-eq-canvas" width="460" height="64"></canvas>
       </div>
-      <dialog id="stereo-eject-dialog" class="eject-dialog" aria-labelledby="eject-dialog-title">
-        <div class="eject-dialog-body">
-          <div class="eject-dialog-icon">⏏</div>
-          <h3 id="eject-dialog-title">Thank you for downloading!</h3>
-          <p>Your Music. Your Standards. Your Attitude.</p>
-          <button class="primary-btn" id="stereo-eject-close">Close</button>
-        </div>
-      </dialog>
     </div>
 
     <!-- Custom Context Menu for Songs & Albums -->

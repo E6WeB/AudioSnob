@@ -517,6 +517,20 @@
   --scrollbar-thumb: #7A7F87;
 }
 
+:root[data-theme="matrix"] {
+  --bg-sidebar: #030A04;
+  --bg-now: #061208;
+  --bg-browser: #071409;
+  --bg-elevated: #0D2211;
+  --bg-input: #030A04;
+  --border-subtle: #143B1B;
+  --text-primary: #C8FFD4;
+  --text-muted: #5CB874;
+  --accent: #00FF41;
+  --accent-contrast: #030A04;
+  --scrollbar-thumb: #1B4D24;
+}
+
 :root[data-theme="lab-silver"] {
   --bg-sidebar: #d4dde6;
   --bg-now: #e3eaf1;
@@ -3550,192 +3564,36 @@ body.stereo-mode .stereo-shell:active {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 6px;
-  padding: 8px;
-  border-radius: 10px;
-  background: #141518;
-  border: 2px solid #2c2f36;
+  gap: 5px;
+  padding: 0;
+  border-radius: 0;
+  background: var(--bg-sidebar);
+  border: 0;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 
 .stereo-unit {
-  --stereo-face: linear-gradient(180deg, #2b2e35 0%, #1d1f24 100%);
-  --stereo-border: #3d414a;
-  --stereo-text: #e6e9ef;
-  --stereo-muted: #939aa6;
-  --stereo-vfd-bg: #080b0e;
-  --stereo-vfd-fg: #38bdf8;
-  --stereo-vfd-accent: #f59e0b;
-  --stereo-btn-bg: linear-gradient(180deg, #3c4049 0%, #262930 100%);
-  --stereo-btn-border: #4e535e;
-  --stereo-vu-bg: #f5efd6;
-  --stereo-vu-ink: #1e1d1a;
-  --stereo-vu-needle: #dc2626;
+  --stereo-face: linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg-now) 100%);
+  --stereo-border: var(--border-subtle);
+  --stereo-text: var(--text-primary);
+  --stereo-muted: var(--text-muted);
+  --stereo-vfd-bg: #060a10;
+  --stereo-vfd-fg: var(--accent);
+  --stereo-vfd-accent: var(--accent);
+  --stereo-btn-bg: linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg-sidebar) 100%);
+  --stereo-btn-border: var(--border-subtle);
+  --stereo-vu-bg: var(--bg-input);
+  --stereo-vu-ink: var(--text-primary);
+  --stereo-vu-needle: var(--accent);
   background: var(--stereo-face);
-  border: 1px solid var(--stereo-border);
-  border-radius: 6px;
+  border-top: 1px solid var(--stereo-border);
+  border-bottom: 1px solid var(--stereo-border);
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
   padding: 12px 14px;
   color: var(--stereo-text);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 10px rgba(0, 0, 0, 0.35);
-}
-
-/* Skin 1: Trust Fund Champagne */
-[data-stereo-ux="champagne-pioneer"] .stereo-rack {
-  background: linear-gradient(90deg, #9A4620 0%, #3C2415 14px, #231712 14px, #231712 calc(100% - 14px), #3C2415 calc(100% - 14px), #9A4620 100%);
-  padding: 12px 22px;
-}
-[data-stereo-ux="champagne-pioneer"] .stereo-unit {
-  --stereo-face: linear-gradient(180deg, #FAF7F2 0%, #F5EEDB 100%);
-  --stereo-border: #9A4620;
-  --stereo-text: #231712;
-  --stereo-muted: #4A2C2A;
-  --stereo-vfd-bg: #1E1D1B;
-  --stereo-vfd-fg: #EAA221;
-  --stereo-vfd-accent: #006994;
-  --stereo-btn-bg: linear-gradient(180deg, #FAF7F2 0%, #E5D9BA 100%);
-  --stereo-btn-border: #9A4620;
-  --stereo-vu-bg: #FAF7F2;
-  --stereo-vu-ink: #231712;
-}
-
-/* Skin 2: 1994 Civic Trunk Rattler */
-[data-stereo-ux="alpine-green"] .stereo-rack {
-  background: #0B0C0E;
-  border-color: #1A3C34;
-}
-[data-stereo-ux="alpine-green"] .stereo-unit {
-  --stereo-face: linear-gradient(180deg, #1A3C34 0%, #0F231E 100%);
-  --stereo-border: #014D4E;
-  --stereo-text: #FAF7F2;
-  --stereo-muted: #D5D8DC;
-  --stereo-vfd-bg: #0B0C0E;
-  --stereo-vfd-fg: #EAA221;
-  --stereo-vfd-accent: #006994;
-  --stereo-btn-bg: linear-gradient(180deg, #014D4E 0%, #1A3C34 100%);
-  --stereo-btn-border: #255248;
-  --stereo-vu-bg: #0B0C0E;
-  --stereo-vu-ink: #FAF7F2;
-  --stereo-vu-needle: #EAA221;
-}
-
-/* Skin 3: Snob-A-Tron 9000 */
-[data-stereo-ux="technics-vu"] .stereo-rack {
-  background: #0B0C0E;
-  border-color: #4B4E53;
-}
-[data-stereo-ux="technics-vu"] .stereo-unit {
-  --stereo-face: linear-gradient(180deg, #212529 0%, #1E1D1B 100%);
-  --stereo-border: #4B4E53;
-  --stereo-text: #FAF7F2;
-  --stereo-muted: #D5D8DC;
-  --stereo-vfd-bg: #0B0C0E;
-  --stereo-vfd-fg: #EAA221;
-  --stereo-vfd-accent: #006994;
-  --stereo-btn-bg: linear-gradient(180deg, #4B4E53 0%, #212529 100%);
-  --stereo-btn-border: #5C6066;
-  --stereo-vu-bg: #F5EEDB;
-  --stereo-vu-ink: #1E1D1B;
-  --stereo-vu-needle: #990012;
-}
-
-/* Skin 4: Mahogany & Superiority */
-[data-stereo-ux="walnut-studio"] .stereo-rack {
-  background: linear-gradient(90deg, #9A4620 0%, #3C2415 14px, #231712 14px, #231712 calc(100% - 14px), #3C2415 calc(100% - 14px), #9A4620 100%);
-  padding: 12px 22px;
-}
-[data-stereo-ux="walnut-studio"] .stereo-unit {
-  --stereo-face: linear-gradient(180deg, #3C2415 0%, #231712 100%);
-  --stereo-border: #4A2C2A;
-  --stereo-text: #F5EEDB;
-  --stereo-muted: #D5D8DC;
-  --stereo-vfd-bg: #0B132B;
-  --stereo-vfd-fg: #006994;
-  --stereo-vfd-accent: #EAA221;
-  --stereo-btn-bg: linear-gradient(180deg, #4A2C2A 0%, #2B1810 100%);
-  --stereo-btn-border: #5C3A27;
-  --stereo-vu-bg: #0D2538;
-  --stereo-vu-ink: #FAF7F2;
-  --stereo-vu-needle: #B54B2E;
-}
-
-/* Skin 5: 70s Basement Disco */
-[data-stereo-ux="nuclear-orange"] .stereo-rack {
-  background: linear-gradient(90deg, #B54B2E 0%, #3C2415 12px, #231712 12px, #231712 calc(100% - 12px), #3C2415 calc(100% - 12px), #B54B2E 100%);
-  padding: 10px 20px;
-}
-[data-stereo-ux="nuclear-orange"] .stereo-unit {
-  --stereo-face: linear-gradient(180deg, #4A2C2A 0%, #2B1810 100%);
-  --stereo-border: #6E433F;
-  --stereo-text: #FAF7F2;
-  --stereo-muted: #D8A4A4;
-  --stereo-vfd-bg: #1E1D1B;
-  --stereo-vfd-fg: #B54B2E;
-  --stereo-vfd-accent: #EAA221;
-  --stereo-btn-bg: linear-gradient(180deg, #5E3936 0%, #3C2415 100%);
-  --stereo-btn-border: #7E4E48;
-  --stereo-vu-bg: #F5EEDB;
-  --stereo-vu-ink: #2B1810;
-  --stereo-vu-needle: #B54B2E;
-}
-
-/* Skin 6: Y2K Chrome Deck */
-[data-stereo-ux="cyber-cyan"] .stereo-rack {
-  background: #0B132B;
-  border-color: #0D2538;
-}
-[data-stereo-ux="cyber-cyan"] .stereo-unit {
-  --stereo-face: linear-gradient(180deg, #4B4E53 0%, #212529 100%);
-  --stereo-border: #696D73;
-  --stereo-text: #FAF7F2;
-  --stereo-muted: #D5D8DC;
-  --stereo-vfd-bg: #0B132B;
-  --stereo-vfd-fg: #006994;
-  --stereo-vfd-accent: #EAA221;
-  --stereo-btn-bg: linear-gradient(180deg, #5B5F65 0%, #2C3035 100%);
-  --stereo-btn-border: #787D85;
-  --stereo-vu-bg: #0D2538;
-  --stereo-vu-ink: #FAF7F2;
-  --stereo-vu-needle: #006994;
-}
-
-/* Skin 7: Vinyl Villain 666 */
-[data-stereo-ux="crimson-rack"] .stereo-rack {
-  background: #0B0C0E;
-  border-color: #4A2C2A;
-}
-[data-stereo-ux="crimson-rack"] .stereo-unit {
-  --stereo-face: linear-gradient(180deg, #4A2C2A 0%, #2B1810 100%);
-  --stereo-border: #6E413D;
-  --stereo-text: #FAF7F2;
-  --stereo-muted: #D8A4A4;
-  --stereo-vfd-bg: #0F0F0F;
-  --stereo-vfd-fg: #990012;
-  --stereo-vfd-accent: #EAA221;
-  --stereo-btn-bg: linear-gradient(180deg, #5E3734 0%, #2B1810 100%);
-  --stereo-btn-border: #7F4B46;
-  --stereo-vu-bg: #231712;
-  --stereo-vu-ink: #D8A4A4;
-  --stereo-vu-needle: #990012;
-}
-
-/* Skin 8: Audiophile Lab Coat */
-[data-stereo-ux="mint-lab"] .stereo-rack {
-  background: #bcc8d4;
-  border-color: #8fa0b2;
-}
-[data-stereo-ux="mint-lab"] .stereo-unit {
-  --stereo-face: linear-gradient(180deg, #f1f5f9 0%, #d8e1ea 100%);
-  --stereo-border: #9fb0c2;
-  --stereo-text: #16202a;
-  --stereo-muted: #526375;
-  --stereo-vfd-bg: #0b131e;
-  --stereo-vfd-fg: #38bdf8;
-  --stereo-vfd-accent: #22d3ee;
-  --stereo-btn-bg: linear-gradient(180deg, #ffffff 0%, #d3dde7 100%);
-  --stereo-btn-border: #a5b6c7;
-  --stereo-vu-bg: #ffffff;
-  --stereo-vu-ink: #1e293b;
-  --stereo-vu-needle: #0284c7;
 }
 
 /* Per-Skin Component Stacking Orders */
@@ -3750,26 +3608,9 @@ body.stereo-mode .stereo-shell:active {
 .stereo-amp-unit { order: 4; }
 
 /* Skin 9: Silver-Face Overcompensator (SA-7800 Brushed Aluminum) */
-[data-stereo-ux="silver-sa7800"] .stereo-rack {
-  background: linear-gradient(90deg, #3b3e45 0%, #23262b 12px, #121417 12px, #121417 calc(100% - 12px), #23262b calc(100% - 12px), #3b3e45 100%);
-  border-color: #6b7280;
-  padding: 10px 20px;
-}
 [data-stereo-ux="silver-sa7800"] .stereo-unit {
-  --stereo-face: linear-gradient(180deg, #e5e8ec 0%, #cfd4dc 48%, #bcc3cd 100%);
-  --stereo-border: #8b939e;
-  --stereo-text: #1c2026;
-  --stereo-muted: #4b5563;
-  --stereo-vfd-bg: #050b14;
-  --stereo-vfd-fg: #38bdf8;
-  --stereo-vfd-accent: #7dd3fc;
-  --stereo-btn-bg: linear-gradient(180deg, #f3f5f8 0%, #c8cfd8 100%);
-  --stereo-btn-border: #8d95a0;
-  --stereo-vu-bg: #f4f1e6;
-  --stereo-vu-ink: #1e242c;
-  --stereo-vu-needle: #dc2626;
   background-image:
-    repeating-linear-gradient(0deg, rgba(255,255,255,0.16) 0px, rgba(255,255,255,0.16) 1px, rgba(0,0,0,0.03) 1px, rgba(0,0,0,0.03) 2px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.12) 0px, rgba(255,255,255,0.12) 1px, rgba(0,0,0,0.03) 1px, rgba(0,0,0,0.03) 2px),
     var(--stereo-face);
 }
 [data-stereo-ux="silver-sa7800"] .stereo-top-viz { order: 1; }
@@ -3780,7 +3621,7 @@ body.stereo-mode .stereo-shell:active {
 /* Integrated Amplifier 4th Unit (SA-7800 Realism) */
 .stereo-amp-unit {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 1fr auto auto;
   align-items: center;
   gap: 18px;
   padding: 10px 16px;
@@ -3855,15 +3696,20 @@ body.stereo-mode .stereo-shell:active {
   margin-top: 2px;
 }
 
-/* Recessed Fluoroscan Blue VFD Window */
+/* Recessed VFD Window (matches active Stereo UX & theme) */
 .amp-vfd-bezel {
   padding: 4px;
   border-radius: 4px;
+  background: var(--stereo-btn-bg);
+  border: 1px solid var(--stereo-border);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.16),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+[data-stereo-ux="silver-sa7800"] .amp-vfd-bezel {
   background: linear-gradient(180deg, #9fa7b3 0%, #e4e8ee 30%, #7d8591 100%);
   border: 1px solid rgba(0, 0, 0, 0.45);
-  box-shadow:
-    inset 0 1px 2px rgba(0, 0, 0, 0.5),
-    0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
 #stereo-amp-vfd {
@@ -3873,6 +3719,120 @@ body.stereo-mode .stereo-shell:active {
   border-radius: 2px;
   background: #040912;
   box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+.deck-vfd-bezel {
+  width: 100%;
+}
+
+.deck-vfd-bezel #stereo-amp-vfd {
+  width: 100%;
+  height: 58px;
+}
+
+/* Mini 5-Band Hardware EQ Faders (Matched Faceplate Escutcheon) */
+.amp-mini-eq {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--stereo-border);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.28),
+    0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.amp-eq-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 42px;
+  margin-bottom: 14px;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--stereo-muted);
+  text-align: right;
+  user-select: none;
+}
+
+.amp-eq-band {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+}
+
+/* Engraved dB tick marks beside each fader slot */
+.amp-eq-band::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 38px;
+  background:
+    linear-gradient(to bottom, transparent 18px, var(--stereo-muted) 18px, var(--stereo-muted) 19.5px, transparent 19.5px),
+    repeating-linear-gradient(
+      to bottom,
+      var(--stereo-muted) 0px,
+      var(--stereo-muted) 1px,
+      transparent 1px,
+      transparent 9px
+    );
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.amp-eq-band span {
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--stereo-text);
+  opacity: 0.85;
+}
+
+.amp-eq-fader {
+  position: relative;
+  z-index: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 5px;
+  height: 46px;
+  border-radius: 2px;
+  background: #0d1015;
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.25);
+  cursor: ns-resize;
+}
+
+.amp-eq-fader::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 8px;
+  border-radius: 1.5px;
+  background: linear-gradient(
+    180deg,
+    #88909c 0%,
+    #f1f4f8 38%,
+    #181b20 44%,
+    #181b20 56%,
+    #f1f4f8 62%,
+    #88909c 100%
+  );
+  border: 1px solid rgba(0, 0, 0, 0.75);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  cursor: ns-resize;
 }
 
 /* 3D Chrome Bat-Handle Toggle Switches */
@@ -4117,7 +4077,11 @@ body.stereo-mode .stereo-shell:active {
 }
 
 .stereo-btn-sm {
-  padding: 4px 10px;
+  height: 26px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 4px;
   background: var(--stereo-btn-bg);
   border: 1px solid var(--stereo-btn-border);
@@ -4133,38 +4097,6 @@ body.stereo-mode .stereo-shell:active {
   border-radius: 5px;
   padding: 10px 12px;
   box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.85);
-}
-
-.stereo-vfd-row {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 5px;
-  margin-bottom: 8px;
-  font-family: Consolas, "Courier New", monospace;
-}
-
-.stereo-vfd-track {
-  min-width: 0;
-  flex: 1;
-}
-
-.stereo-vfd-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--stereo-vfd-fg);
-  text-shadow: 0 0 8px color-mix(in oklab, var(--stereo-vfd-fg) 45%, transparent);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.stereo-vfd-artist {
-  font-size: 11px;
-  color: var(--stereo-vfd-accent);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .stereo-vfd-telemetry {
@@ -4243,19 +4175,165 @@ body.stereo-mode .stereo-shell:active {
   margin-bottom: 0;
 }
 
-.stereo-vfd-compact {
-  padding: 10px 12px;
+.stereo-deck-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--stereo-border);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.25),
+    0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.tape-counter-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tape-counter-label {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--stereo-muted);
+}
+
+.tape-counter-box {
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #060709 0%, #15181e 50%, #060709 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9);
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #f4f4f5;
+  font-variant-numeric: tabular-nums;
+}
+
+.tape-counter-rst {
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: var(--stereo-btn-bg);
+  border: 1px solid var(--stereo-btn-border);
+  color: var(--stereo-text);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.tape-counter-rst:active {
+  transform: translateY(1px);
+}
+
+.stereo-deck-switches {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.stereo-deck-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 3px;
+  background: var(--stereo-btn-bg);
+  border: 1px solid var(--stereo-btn-border);
+  color: var(--stereo-text);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.stereo-deck-pill .deck-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22262c;
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.stereo-deck-pill.active .deck-led {
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+}
+
+#stereo-mute-btn.active .deck-led {
+  background: #ef4444;
+  box-shadow: 0 0 6px #ef4444;
 }
 
 .stereo-seek-row {
-  margin: 8px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
 }
 
+.stereo-seek-time {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--stereo-muted);
+  min-width: 38px;
+}
+
+#stereo-seek-total {
+  text-align: right;
+}
+
+/* Machined Metallic Hardware Faders */
 .stereo-seek-slider,
 .stereo-vol-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
   width: 100%;
-  accent-color: var(--accent);
+  height: 6px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    var(--accent) var(--slider-pct, 0%),
+    #0a0c10 var(--slider-pct, 0%),
+    #0a0c10 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85);
   cursor: pointer;
+}
+
+.stereo-seek-slider::-webkit-slider-thumb,
+.stereo-vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 20px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    #7f8794 0%,
+    #eef2f6 42%,
+    #181b20 46%,
+    #181b20 54%,
+    #eef2f6 58%,
+    #7f8794 100%
+  );
+  border: 1px solid rgba(0, 0, 0, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 2px 5px rgba(0, 0, 0, 0.6);
+  cursor: ew-resize;
 }
 
 .stereo-controls-row {
@@ -4305,6 +4383,11 @@ body.stereo-mode .stereo-shell:active {
   display: flex;
   align-items: center;
   gap: 8px;
+  width: 100%;
+}
+
+.stereo-vol-slider {
+  flex: 1;
 }
 
 .stereo-vol-label,
@@ -4337,10 +4420,32 @@ body.stereo-mode .stereo-shell:active {
 .stereo-cassette-col .stereo-transport {
   width: 100%;
   justify-content: space-between;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55);
 }
 
 .stereo-cassette-col .stereo-key {
   flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 6px;
+  border-radius: 3px;
+  font-size: 13px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+    0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.stereo-cassette-col .stereo-key:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.5),
+    0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
 .stereo-mid-controls {
@@ -4640,63 +4745,6 @@ body.is-playing .stereo-reel {
   letter-spacing: 0.1em;
   color: #a1a1aa;
   margin-top: 1px;
-}
-
-.stereo-eq-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-
-.stereo-eq-title {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--stereo-muted);
-}
-
-.stereo-eq-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.stereo-eq-enable {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.stereo-eq-sliders {
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 6px;
-}
-
-.stereo-eq-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.stereo-eq-col input[type="range"] {
-  writing-mode: vertical-lr;
-  direction: rtl;
-  height: 54px;
-  width: 18px;
-  accent-color: var(--accent);
-  cursor: pointer;
-}
-
-.stereo-eq-freq {
-  font-size: 9px;
-  font-weight: 700;
-  color: var(--stereo-muted);
 }
 
 /* Mobile / Android Responsive Layout */
