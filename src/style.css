@@ -200,7 +200,20 @@
 }
 
 :root[data-theme="studio-split"] .mini-shell {
-  color: #f2f4f8;
+  color: #FAF7F2;
+}
+
+:root[data-theme="studio-split"] .theme-card,
+:root[data-theme="studio-split"] .help-card {
+  color: #FAF7F2;
+  border-color: #4B4E53;
+}
+
+:root[data-theme="studio-split"] .theme-card .theme-card-tag,
+:root[data-theme="studio-split"] .theme-card .eq-style-desc,
+:root[data-theme="studio-split"] .help-card p,
+:root[data-theme="studio-split"] .help-card .help-steps {
+  color: #D5D8DC;
 }
 
 :root[data-theme="monochrome"] {
@@ -3568,141 +3581,141 @@ body.stereo-mode .stereo-shell:active {
 
 /* Skin 1: Trust Fund Champagne */
 [data-stereo-ux="champagne-pioneer"] .stereo-rack {
-  background: linear-gradient(90deg, #5a351c 0%, #3d2210 14px, #1d1b18 14px, #1d1b18 calc(100% - 14px), #3d2210 calc(100% - 14px), #5a351c 100%);
+  background: linear-gradient(90deg, #9A4620 0%, #3C2415 14px, #231712 14px, #231712 calc(100% - 14px), #3C2415 calc(100% - 14px), #9A4620 100%);
   padding: 12px 22px;
 }
 [data-stereo-ux="champagne-pioneer"] .stereo-unit {
-  --stereo-face: linear-gradient(180deg, #dfd7c4 0%, #bfb59d 100%);
-  --stereo-border: #8d836c;
-  --stereo-text: #221d14;
-  --stereo-muted: #584e3d;
-  --stereo-vfd-bg: #15100c;
-  --stereo-vfd-fg: #f59e0b;
-  --stereo-vfd-accent: #38bdf8;
-  --stereo-btn-bg: linear-gradient(180deg, #ece6d7 0%, #c6bca4 100%);
-  --stereo-btn-border: #9a8f77;
-  --stereo-vu-bg: #f6edd2;
-  --stereo-vu-ink: #2b2316;
+  --stereo-face: linear-gradient(180deg, #FAF7F2 0%, #F5EEDB 100%);
+  --stereo-border: #9A4620;
+  --stereo-text: #231712;
+  --stereo-muted: #4A2C2A;
+  --stereo-vfd-bg: #1E1D1B;
+  --stereo-vfd-fg: #EAA221;
+  --stereo-vfd-accent: #006994;
+  --stereo-btn-bg: linear-gradient(180deg, #FAF7F2 0%, #E5D9BA 100%);
+  --stereo-btn-border: #9A4620;
+  --stereo-vu-bg: #FAF7F2;
+  --stereo-vu-ink: #231712;
 }
 
 /* Skin 2: 1994 Civic Trunk Rattler */
 [data-stereo-ux="alpine-green"] .stereo-rack {
-  background: #090b0c;
-  border-color: #1f2a24;
+  background: #0B0C0E;
+  border-color: #1A3C34;
 }
 [data-stereo-ux="alpine-green"] .stereo-unit {
-  --stereo-face: linear-gradient(180deg, #1b2022 0%, #101314 100%);
-  --stereo-border: #2a3630;
-  --stereo-text: #e2f5e9;
-  --stereo-muted: #7aa38b;
-  --stereo-vfd-bg: #050907;
-  --stereo-vfd-fg: #4ade80;
-  --stereo-vfd-accent: #ef4444;
-  --stereo-btn-bg: linear-gradient(180deg, #1f3327 0%, #122118 100%);
-  --stereo-btn-border: #2f5c41;
-  --stereo-vu-bg: #0a140e;
-  --stereo-vu-ink: #4ade80;
-  --stereo-vu-needle: #facc15;
+  --stereo-face: linear-gradient(180deg, #1A3C34 0%, #0F231E 100%);
+  --stereo-border: #014D4E;
+  --stereo-text: #FAF7F2;
+  --stereo-muted: #D5D8DC;
+  --stereo-vfd-bg: #0B0C0E;
+  --stereo-vfd-fg: #EAA221;
+  --stereo-vfd-accent: #006994;
+  --stereo-btn-bg: linear-gradient(180deg, #014D4E 0%, #1A3C34 100%);
+  --stereo-btn-border: #255248;
+  --stereo-vu-bg: #0B0C0E;
+  --stereo-vu-ink: #FAF7F2;
+  --stereo-vu-needle: #EAA221;
 }
 
 /* Skin 3: Snob-A-Tron 9000 */
 [data-stereo-ux="technics-vu"] .stereo-rack {
-  background: #141619;
-  border-color: #2f333a;
+  background: #0B0C0E;
+  border-color: #4B4E53;
 }
 [data-stereo-ux="technics-vu"] .stereo-unit {
-  --stereo-face: linear-gradient(180deg, #2d3036 0%, #1c1e22 100%);
-  --stereo-border: #424750;
-  --stereo-text: #eef0f4;
-  --stereo-muted: #9aa2b0;
-  --stereo-vfd-bg: #090b0f;
-  --stereo-vfd-fg: #e5a04d;
-  --stereo-vfd-accent: #60a5fa;
-  --stereo-btn-bg: linear-gradient(180deg, #3e424a 0%, #272a30 100%);
-  --stereo-btn-border: #555b66;
-  --stereo-vu-bg: #f4edd6;
-  --stereo-vu-ink: #1e1c17;
-  --stereo-vu-needle: #dc2626;
+  --stereo-face: linear-gradient(180deg, #212529 0%, #1E1D1B 100%);
+  --stereo-border: #4B4E53;
+  --stereo-text: #FAF7F2;
+  --stereo-muted: #D5D8DC;
+  --stereo-vfd-bg: #0B0C0E;
+  --stereo-vfd-fg: #EAA221;
+  --stereo-vfd-accent: #006994;
+  --stereo-btn-bg: linear-gradient(180deg, #4B4E53 0%, #212529 100%);
+  --stereo-btn-border: #5C6066;
+  --stereo-vu-bg: #F5EEDB;
+  --stereo-vu-ink: #1E1D1B;
+  --stereo-vu-needle: #990012;
 }
 
 /* Skin 4: Mahogany & Superiority */
 [data-stereo-ux="walnut-studio"] .stereo-rack {
-  background: linear-gradient(90deg, #693b1e 0%, #43230f 14px, #161414 14px, #161414 calc(100% - 14px), #43230f calc(100% - 14px), #693b1e 100%);
+  background: linear-gradient(90deg, #9A4620 0%, #3C2415 14px, #231712 14px, #231712 calc(100% - 14px), #3C2415 calc(100% - 14px), #9A4620 100%);
   padding: 12px 22px;
 }
 [data-stereo-ux="walnut-studio"] .stereo-unit {
-  --stereo-face: linear-gradient(180deg, #272526 0%, #181718 100%);
-  --stereo-border: #3d393a;
-  --stereo-text: #f3ece6;
-  --stereo-muted: #a6978d;
-  --stereo-vfd-bg: #070b10;
-  --stereo-vfd-fg: #38bdf8;
-  --stereo-vfd-accent: #f43f5e;
-  --stereo-btn-bg: linear-gradient(180deg, #383536 0%, #232122 100%);
-  --stereo-btn-border: #4d4849;
-  --stereo-vu-bg: #0b1624;
-  --stereo-vu-ink: #7dd3fc;
-  --stereo-vu-needle: #ef4444;
+  --stereo-face: linear-gradient(180deg, #3C2415 0%, #231712 100%);
+  --stereo-border: #4A2C2A;
+  --stereo-text: #F5EEDB;
+  --stereo-muted: #D5D8DC;
+  --stereo-vfd-bg: #0B132B;
+  --stereo-vfd-fg: #006994;
+  --stereo-vfd-accent: #EAA221;
+  --stereo-btn-bg: linear-gradient(180deg, #4A2C2A 0%, #2B1810 100%);
+  --stereo-btn-border: #5C3A27;
+  --stereo-vu-bg: #0D2538;
+  --stereo-vu-ink: #FAF7F2;
+  --stereo-vu-needle: #B54B2E;
 }
 
 /* Skin 5: 70s Basement Disco */
 [data-stereo-ux="nuclear-orange"] .stereo-rack {
-  background: linear-gradient(90deg, #6b3410 0%, #441f08 12px, #1a120d 12px, #1a120d calc(100% - 12px), #441f08 calc(100% - 12px), #6b3410 100%);
+  background: linear-gradient(90deg, #B54B2E 0%, #3C2415 12px, #231712 12px, #231712 calc(100% - 12px), #3C2415 calc(100% - 12px), #B54B2E 100%);
   padding: 10px 20px;
 }
 [data-stereo-ux="nuclear-orange"] .stereo-unit {
-  --stereo-face: linear-gradient(180deg, #3d2b20 0%, #261912 100%);
-  --stereo-border: #5c4030;
-  --stereo-text: #ffeedb;
-  --stereo-muted: #c29e85;
-  --stereo-vfd-bg: #120a05;
-  --stereo-vfd-fg: #ff6b2b;
-  --stereo-vfd-accent: #fbbf24;
-  --stereo-btn-bg: linear-gradient(180deg, #52392b 0%, #332219 100%);
-  --stereo-btn-border: #73503d;
-  --stereo-vu-bg: #fff1d6;
-  --stereo-vu-ink: #381e0f;
-  --stereo-vu-needle: #ea580c;
+  --stereo-face: linear-gradient(180deg, #4A2C2A 0%, #2B1810 100%);
+  --stereo-border: #6E433F;
+  --stereo-text: #FAF7F2;
+  --stereo-muted: #D8A4A4;
+  --stereo-vfd-bg: #1E1D1B;
+  --stereo-vfd-fg: #B54B2E;
+  --stereo-vfd-accent: #EAA221;
+  --stereo-btn-bg: linear-gradient(180deg, #5E3936 0%, #3C2415 100%);
+  --stereo-btn-border: #7E4E48;
+  --stereo-vu-bg: #F5EEDB;
+  --stereo-vu-ink: #2B1810;
+  --stereo-vu-needle: #B54B2E;
 }
 
 /* Skin 6: Y2K Chrome Deck */
 [data-stereo-ux="cyber-cyan"] .stereo-rack {
-  background: #0d1218;
-  border-color: #2c3e52;
+  background: #0B132B;
+  border-color: #0D2538;
 }
 [data-stereo-ux="cyber-cyan"] .stereo-unit {
-  --stereo-face: linear-gradient(180deg, #313b47 0%, #1d242d 100%);
-  --stereo-border: #48586b;
-  --stereo-text: #e6f6ff;
-  --stereo-muted: #93abc4;
-  --stereo-vfd-bg: #050a10;
-  --stereo-vfd-fg: #00e5ff;
-  --stereo-vfd-accent: #38bdf8;
-  --stereo-btn-bg: linear-gradient(180deg, #435263 0%, #28323e 100%);
-  --stereo-btn-border: #5a6d82;
-  --stereo-vu-bg: #081521;
-  --stereo-vu-ink: #67e8f9;
-  --stereo-vu-needle: #00e5ff;
+  --stereo-face: linear-gradient(180deg, #4B4E53 0%, #212529 100%);
+  --stereo-border: #696D73;
+  --stereo-text: #FAF7F2;
+  --stereo-muted: #D5D8DC;
+  --stereo-vfd-bg: #0B132B;
+  --stereo-vfd-fg: #006994;
+  --stereo-vfd-accent: #EAA221;
+  --stereo-btn-bg: linear-gradient(180deg, #5B5F65 0%, #2C3035 100%);
+  --stereo-btn-border: #787D85;
+  --stereo-vu-bg: #0D2538;
+  --stereo-vu-ink: #FAF7F2;
+  --stereo-vu-needle: #006994;
 }
 
 /* Skin 7: Vinyl Villain 666 */
 [data-stereo-ux="crimson-rack"] .stereo-rack {
-  background: #0c0709;
-  border-color: #3a1924;
+  background: #0B0C0E;
+  border-color: #4A2C2A;
 }
 [data-stereo-ux="crimson-rack"] .stereo-unit {
-  --stereo-face: linear-gradient(180deg, #241419 0%, #140b0e 100%);
-  --stereo-border: #44222c;
-  --stereo-text: #fde8ed;
-  --stereo-muted: #b07f8d;
-  --stereo-vfd-bg: #080406;
-  --stereo-vfd-fg: #ff2e55;
-  --stereo-vfd-accent: #f59e0b;
-  --stereo-btn-bg: linear-gradient(180deg, #381d25 0%, #211015 100%);
-  --stereo-btn-border: #542a37;
-  --stereo-vu-bg: #170a0e;
-  --stereo-vu-ink: #fda4af;
-  --stereo-vu-needle: #ff2e55;
+  --stereo-face: linear-gradient(180deg, #4A2C2A 0%, #2B1810 100%);
+  --stereo-border: #6E413D;
+  --stereo-text: #FAF7F2;
+  --stereo-muted: #D8A4A4;
+  --stereo-vfd-bg: #0F0F0F;
+  --stereo-vfd-fg: #990012;
+  --stereo-vfd-accent: #EAA221;
+  --stereo-btn-bg: linear-gradient(180deg, #5E3734 0%, #2B1810 100%);
+  --stereo-btn-border: #7F4B46;
+  --stereo-vu-bg: #231712;
+  --stereo-vu-ink: #D8A4A4;
+  --stereo-vu-needle: #990012;
 }
 
 /* Skin 8: Audiophile Lab Coat */

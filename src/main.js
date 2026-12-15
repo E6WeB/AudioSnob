@@ -1303,6 +1303,12 @@ const EQ_STYLES = [
     desc: "Classic horizontal Left and Right segmented LED level meters.",
   },
   {
+    id: "vu-ii",
+    group: "Stereo & Dual-Channel",
+    name: "Stereo VU Meter II",
+    desc: "Fluoroscan VFD power meter with W(8Ω) wattage scale, L/R bars, and peak hold.",
+  },
+  {
     id: "spectrum",
     group: "Waves & Curves",
     name: "Spectrum",
@@ -2029,7 +2035,7 @@ const STEREO_UX_DESIGNS = [
     themeId: "technics-charcoal",
     previewImg: "/stereo-technics.png",
     orderLabels: ["VISUALIZER", "CASSETTE DECK", "DUAL VU METERS"],
-    colors: ["#2d3036", "#e5a04d", "#f4edd6"],
+    colors: ["#212529", "#EAA221", "#F5EEDB"],
   },
   {
     id: "champagne-pioneer",
@@ -2039,7 +2045,7 @@ const STEREO_UX_DESIGNS = [
     themeId: "champagne-gold",
     previewImg: "/stereo-champagne.png",
     orderLabels: ["CASSETTE DECK", "VISUALIZER", "DUAL VU METERS"],
-    colors: ["#dfd7c4", "#d97706", "#5a351c"],
+    colors: ["#FAF7F2", "#EAA221", "#9A4620"],
   },
   {
     id: "alpine-green",
@@ -2049,7 +2055,7 @@ const STEREO_UX_DESIGNS = [
     themeId: "alpine-emerald",
     previewImg: "/stereo-alpine.png",
     orderLabels: ["VISUALIZER", "DUAL VU METERS", "CASSETTE DECK"],
-    colors: ["#101314", "#4ade80", "#1f3327"],
+    colors: ["#1A3C34", "#014D4E", "#EAA221"],
   },
   {
     id: "walnut-studio",
@@ -2059,7 +2065,7 @@ const STEREO_UX_DESIGNS = [
     themeId: "walnut-studio",
     previewImg: "/stereo-walnut.png",
     orderLabels: ["DUAL VU METERS", "CASSETTE DECK", "VISUALIZER"],
-    colors: ["#272526", "#38bdf8", "#693b1e"],
+    colors: ["#3C2415", "#006994", "#9A4620"],
   },
   {
     id: "nuclear-orange",
@@ -2069,7 +2075,7 @@ const STEREO_UX_DESIGNS = [
     themeId: "disco-tangerine",
     previewImg: "/stereo-disco.png",
     orderLabels: ["CASSETTE DECK", "DUAL VU METERS", "VISUALIZER"],
-    colors: ["#3d2b20", "#ff6b2b", "#fff1d6"],
+    colors: ["#4A2C2A", "#B54B2E", "#F5EEDB"],
   },
   {
     id: "cyber-cyan",
@@ -2079,7 +2085,7 @@ const STEREO_UX_DESIGNS = [
     themeId: "y2k-cyan",
     previewImg: "/stereo-y2k.png",
     orderLabels: ["DUAL VU METERS", "VISUALIZER", "CASSETTE DECK"],
-    colors: ["#313b47", "#00e5ff", "#081521"],
+    colors: ["#4B4E53", "#006994", "#0D2538"],
   },
   {
     id: "crimson-rack",
@@ -2089,7 +2095,7 @@ const STEREO_UX_DESIGNS = [
     themeId: "villain-crimson",
     previewImg: "/stereo-villain.png",
     orderLabels: ["VISUALIZER", "DUAL VU METERS", "CASSETTE DECK"],
-    colors: ["#241419", "#ff2e55", "#170a0e"],
+    colors: ["#4A2C2A", "#990012", "#D8A4A4"],
   },
   {
     id: "mint-lab",
@@ -2290,7 +2296,27 @@ function renderEqOnCanvas(canvas, accent, textColor) {
     return;
   }
 
+  if (eqStyle !== "vu-ii") {
+    // Subtle dark glass instrument depth
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, "rgba(255, 255, 255, 0.03)");
+    bgGrad.addColorStop(1, "rgba(0, 0, 0, 0.22)");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+  }
+
   if (eqStyle === "spectrum") {
+    // Subtle dB reference grid
+    ctx.strokeStyle = pal.mid;
+    ctx.globalAlpha = 0.12;
+    ctx.lineWidth = 1;
+    for (let g = 1; g <= 3; g++) {
+      const gy = Math.round((h / 4) * g) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      ctx.lineTo(w, gy);
+      ctx.stroke();
+    }
     ctx.beginPath();
     ctx.moveTo(0, h);
     for (let i = 0; i < count; i++) {
@@ -2323,10 +2349,14 @@ function renderEqOnCanvas(canvas, accent, textColor) {
         ctx.quadraticCurveTo(prevX, prevY, midX, (prevY + y) / 2);
       }
     }
+    ctx.save();
     ctx.strokeStyle = horizGrad;
+    ctx.shadowColor = pal.high;
+    ctx.shadowBlur = 10;
     ctx.lineWidth = 2.5;
-    ctx.globalAlpha = 0.95;
+    ctx.globalAlpha = 0.96;
     ctx.stroke();
+    ctx.restore();
   } else if (eqStyle === "pixel") {
     const gapX = 5;
     const barW = (w - gapX * (count - 1)) / count;
@@ -2335,12 +2365,20 @@ function renderEqOnCanvas(canvas, accent, textColor) {
     const cellH = (h - gapY * (rows - 1)) / rows;
     for (let i = 0; i < count; i++) {
       const litRows = Math.max(1, Math.round(eqBars[i] * rows));
+      const peakRow = Math.min(rows - 1, Math.round(eqPeaks[i] * (rows - 1)));
       const x = i * (barW + gapX);
       for (let r = 0; r < rows; r++) {
         const y = h - (r + 1) * cellH - r * gapY;
+        const isLit = r < litRows;
+        const isPeak = r === peakRow;
         ctx.fillStyle = r >= rows - 2 ? pal.high : r >= Math.floor(rows / 2) ? pal.mid : pal.low;
-        ctx.globalAlpha = r < litRows ? 0.94 : 0.1;
+        ctx.globalAlpha = isLit ? 0.94 : isPeak ? 0.86 : 0.1;
         ctx.fillRect(x, y, barW, cellH);
+        if (isLit) {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.2)";
+          ctx.globalAlpha = 1;
+          ctx.fillRect(x, y, barW, 1);
+        }
       }
     }
   } else if (eqStyle === "stereo") {
@@ -2373,12 +2411,20 @@ function renderEqOnCanvas(canvas, accent, textColor) {
       ctx.beginPath();
       ctx.roundRect(lx, h - lh, barW, lh, 3);
       ctx.fill();
+      ctx.fillStyle = pal.peak;
+      ctx.globalAlpha = 0.88;
+      ctx.fillRect(lx, Math.max(2, h - lh - 3), barW, 2);
 
       const rh = Math.max(4, eqRightBars[i] * (h - 10));
       const rx = midX + 8 + i * (barW + gap);
+      ctx.fillStyle = vertGrad;
+      ctx.globalAlpha = 0.92;
       ctx.beginPath();
       ctx.roundRect(rx, h - rh, barW, rh, 3);
       ctx.fill();
+      ctx.fillStyle = pal.peak;
+      ctx.globalAlpha = 0.88;
+      ctx.fillRect(rx, Math.max(2, h - rh - 3), barW, 2);
     }
   } else if (eqStyle === "stereohoriz" || eqStyle === "stereohorizin") {
     // True 2-Channel Left / Right Horizontal Dual Visualizer (center-out or out-to-in)
@@ -2445,9 +2491,25 @@ function renderEqOnCanvas(canvas, accent, textColor) {
       ctx.fill();
     }
   } else if (eqStyle === "oscilloscope") {
+    // CRT graticule grid + center crosshairs
     ctx.strokeStyle = pal.mid;
     ctx.globalAlpha = 0.16;
     ctx.lineWidth = 1;
+    for (let gx = 1; gx < 8; gx++) {
+      const px = Math.round((w / 8) * gx) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(px, 0);
+      ctx.lineTo(px, h);
+      ctx.stroke();
+    }
+    for (let gy = 1; gy < 4; gy++) {
+      const py = Math.round((h / 4) * gy) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(0, py);
+      ctx.lineTo(w, py);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 0.28;
     ctx.beginPath();
     ctx.moveTo(0, h / 2);
     ctx.lineTo(w, h / 2);
@@ -2460,10 +2522,14 @@ function renderEqOnCanvas(canvas, accent, textColor) {
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
+    ctx.save();
     ctx.strokeStyle = horizGrad;
+    ctx.shadowColor = pal.high;
+    ctx.shadowBlur = 10;
     ctx.lineWidth = 2.4;
-    ctx.globalAlpha = 0.96;
+    ctx.globalAlpha = 0.98;
     ctx.stroke();
+    ctx.restore();
   } else if (eqStyle === "mirror") {
     const gap = 5;
     const barW = (w - gap * (count - 1)) / count;
@@ -2517,29 +2583,124 @@ function renderEqOnCanvas(canvas, accent, textColor) {
 
     const avgL = eqLeftBars.reduce((a, b) => a + b, 0) / eqLeftBars.length;
     const avgR = eqRightBars.reduce((a, b) => a + b, 0) / eqRightBars.length;
-    const litL = Math.max(1, Math.round(Math.min(1, avgL * 1.4) * segs));
-    const litR = Math.max(1, Math.round(Math.min(1, avgR * 1.4) * segs));
+    const peakLIdx = Math.min(segs - 1, Math.round(Math.min(1, Math.max(...eqLeftBars) * 1.2) * (segs - 1)));
+    const peakRIdx = Math.min(segs - 1, Math.round(Math.min(1, Math.max(...eqRightBars) * 1.2) * (segs - 1)));
+    const litL = isPlaying ? Math.max(1, Math.round(Math.min(1, avgL * 1.4) * segs)) : 0;
+    const litR = isPlaying ? Math.max(1, Math.round(Math.min(1, avgR * 1.4) * segs)) : 0;
 
     ctx.font = "bold 9px Segoe UI, sans-serif";
     ctx.fillStyle = pal.high;
-    ctx.globalAlpha = 0.78;
-    ctx.fillText("L", 2, 6 + rowH * 0.7);
-    ctx.fillText("R", 2, 12 + rowH * 1.7);
+    ctx.globalAlpha = 0.85;
+    ctx.fillText("L", 2, 6 + rowH * 0.65);
+    ctx.fillText("R", 2, 12 + rowH * 1.65);
 
+    ctx.save();
     for (let s = 0; s < segs; s++) {
       const x = labelW + s * (segW + gap);
       const color = s >= segs - 4 ? pal.high : s >= Math.floor(segs * 0.55) ? pal.mid : pal.low;
+      const onL = s < litL || (isPlaying && s === peakLIdx);
+      const onR = s < litR || (isPlaying && s === peakRIdx);
+
       ctx.fillStyle = color;
-      ctx.globalAlpha = s < litL ? 0.95 : 0.12;
+      ctx.shadowColor = onL ? color : "transparent";
+      ctx.shadowBlur = onL ? 5 : 0;
+      ctx.globalAlpha = onL ? 0.95 : 0.12;
       ctx.beginPath();
-      ctx.roundRect(x, 6, segW, rowH, 2);
+      ctx.roundRect(x, 6, segW, rowH - 4, 2);
       ctx.fill();
 
-      ctx.globalAlpha = s < litR ? 0.95 : 0.12;
+      ctx.shadowColor = onR ? color : "transparent";
+      ctx.shadowBlur = onR ? 5 : 0;
+      ctx.globalAlpha = onR ? 0.95 : 0.12;
       ctx.beginPath();
-      ctx.roundRect(x, 12 + rowH, segW, rowH, 2);
+      ctx.roundRect(x, 10 + rowH, segW, rowH - 4, 2);
       ctx.fill();
     }
+    ctx.restore();
+
+    if (h >= 46) {
+      ctx.font = "7.5px monospace";
+      ctx.fillStyle = pal.high;
+      ctx.globalAlpha = 0.55;
+      ["-20", "-10", "-5", "0", "+3 dB"].forEach((lbl, idx, arr) => {
+        const tx = labelW + (idx / (arr.length - 1)) * (meterW - 22);
+        ctx.fillText(lbl, tx, h - 2);
+      });
+    }
+  } else if (eqStyle === "vu-ii") {
+    const padX = Math.max(8, Math.round(w * 0.025));
+    const barX = padX + 22;
+    const barW = Math.max(40, w - barX - padX);
+    const segs = 24;
+    const gap = Math.max(2, Math.round(barW * 0.008));
+    const segW = Math.max(3, (barW - gap * (segs - 1)) / segs);
+    const headerH = Math.max(12, Math.round(h * 0.19));
+    const scaleH = Math.max(12, Math.round(h * 0.18));
+    const barH = Math.max(6, Math.floor((h - headerH - scaleH - 12) / 2));
+    const yL = headerH + 2;
+    const yScale = yL + barH + Math.round(scaleH * 0.72);
+    const yR = yL + barH + scaleH + 2;
+
+    const avgL = eqLeftBars.reduce((a, b) => a + b, 0) / eqLeftBars.length;
+    const avgR = eqRightBars.reduce((a, b) => a + b, 0) / eqRightBars.length;
+    const peakLVal = Math.max(...eqLeftBars);
+    const peakRVal = Math.max(...eqRightBars);
+    const lvlL = isPlaying ? Math.min(1, avgL * 1.55) : 0;
+    const lvlR = isPlaying ? Math.min(1, avgR * 1.55) : 0;
+    const litL = Math.round(lvlL * segs);
+    const litR = Math.round(lvlR * segs);
+    const pIdxL = isPlaying ? Math.min(segs - 1, Math.max(litL - 1, Math.round(Math.min(1, peakLVal * 1.3) * segs) - 1)) : -1;
+    const pIdxR = isPlaying ? Math.min(segs - 1, Math.max(litR - 1, Math.round(Math.min(1, peakRVal * 1.3) * segs) - 1)) : -1;
+
+    ctx.fillStyle = "#040912";
+    ctx.beginPath();
+    ctx.roundRect(0, 0, w, h, 4);
+    ctx.fill();
+
+    const headerFontPx = Math.max(8, Math.min(11, Math.round(h * 0.11)));
+    ctx.font = `bold ${headerFontPx}px monospace`;
+    ctx.fillStyle = "rgba(125, 211, 252, 0.9)";
+    ctx.fillText("FLUOROSCAN", padX, headerH - 3);
+    ctx.fillStyle = "rgba(56, 189, 248, 0.75)";
+    const rightTitle = "POWER METER";
+    const rtW = ctx.measureText(rightTitle).width;
+    ctx.fillText(rightTitle, w - padX - rtW, headerH - 3);
+
+    const chFontPx = Math.max(9, Math.min(12, Math.round(barH * 0.78)));
+    ctx.font = `bold ${chFontPx}px monospace`;
+    ctx.fillStyle = "#7dd3fc";
+    ctx.fillText("L", padX + 4, yL + barH * 0.78);
+    ctx.fillText("R", padX + 4, yR + barH * 0.78);
+
+    for (let i = 0; i < segs; i++) {
+      const x = barX + i * (segW + gap);
+      const isPeakZone = i >= segs - 4;
+      const litColor = isPeakZone ? "#38bdf8" : "#7dd3fc";
+      const glowColor = isPeakZone ? "#0ea5e9" : "#38bdf8";
+
+      const onL = i < litL || i === pIdxL;
+      ctx.fillStyle = onL ? litColor : "rgba(56, 189, 248, 0.12)";
+      ctx.shadowColor = onL ? glowColor : "transparent";
+      ctx.shadowBlur = onL ? 6 : 0;
+      ctx.fillRect(x, yL, segW, barH);
+
+      const onR = i < litR || i === pIdxR;
+      ctx.fillStyle = onR ? litColor : "rgba(56, 189, 248, 0.12)";
+      ctx.shadowColor = onR ? glowColor : "transparent";
+      ctx.shadowBlur = onR ? 6 : 0;
+      ctx.fillRect(x, yR, segW, barH);
+    }
+    ctx.shadowBlur = 0;
+
+    const scaleFontPx = Math.max(7.5, Math.min(10, Math.round(scaleH * 0.68)));
+    ctx.font = `${scaleFontPx}px monospace`;
+    ctx.fillStyle = "rgba(125, 211, 252, 0.8)";
+    ctx.fillText("W(8Ω)", padX, yScale);
+    const marks = ["0.001", "0.01", "0.1", "1", "10", "60"];
+    marks.forEach((m, idx) => {
+      const mx = barX + (idx / (marks.length - 1)) * (barW - 18);
+      ctx.fillText(m, mx, yScale);
+    });
   } else if (eqStyle === "segmented") {
     const gapX = 4;
     const barW = (w - gapX * (count - 1)) / count;
@@ -2864,9 +3025,26 @@ function renderEqOnCanvas(canvas, accent, textColor) {
 
       const peakY = Math.max(2, h - eqPeaks[i] * (h - 8) - 3);
       ctx.fillStyle = peakFill;
-      ctx.globalAlpha = 0.85;
+      ctx.globalAlpha = 0.92;
       ctx.fillRect(x, peakY, barW, 2);
     }
+
+    if (h >= 64) {
+      ctx.font = "7.5px monospace";
+      ctx.fillStyle = textColor || pal.mid;
+      ctx.globalAlpha = 0.45;
+      ["31Hz", "125", "500", "2k", "8k", "16k"].forEach((freq, idx, arr) => {
+        const fx = 4 + (idx / (arr.length - 1)) * (w - 30);
+        ctx.fillText(freq, fx, h - 2);
+      });
+    }
+  }
+
+  // Subtle hardware VFD/CRT scanline & glass sheen
+  ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+  ctx.globalAlpha = 1;
+  for (let sy = 1; sy < h; sy += 3) {
+    ctx.fillRect(0, sy, w, 1);
   }
   ctx.globalAlpha = 1;
 }
@@ -3065,7 +3243,7 @@ function drawMiniEq() {
     const avgR = eqRightBars.reduce((a, b) => a + b, 0) / eqRightBars.length;
     drawAnalogVuMeter($("stereo-vu-left"), Math.min(1, avgL * 1.45), vuInk, vuNeedle);
     drawAnalogVuMeter($("stereo-vu-right"), Math.min(1, avgR * 1.45), vuInk, vuNeedle);
-    drawAmpFluoroscanVfd($("stereo-amp-vfd"), Math.min(1, avgL * 1.55), Math.min(1, avgR * 1.55));
+    drawAmpFluoroscanVfd($("stereo-amp-vfd"));
   }
   miniEqRaf = requestAnimationFrame(drawMiniEq);
 }
@@ -3214,7 +3392,7 @@ $("stereo-player-shell")?.addEventListener("mousedown", (e) => {
   invoke("start_drag").catch(() => {});
 });
 
-function drawAmpFluoroscanVfd(canvas, levelL, levelR) {
+function drawAmpFluoroscanVfd(canvas) {
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   const w = canvas.width;
@@ -3228,49 +3406,40 @@ function drawAmpFluoroscanVfd(canvas, levelL, levelR) {
   // Subtle top header label
   ctx.font = "bold 8px monospace";
   ctx.fillStyle = "rgba(125, 211, 252, 0.85)";
-  ctx.fillText("FLUOROSCAN", 10, 11);
-  ctx.fillStyle = "rgba(56, 189, 248, 0.65)";
-  ctx.fillText("POWER METER", 162, 11);
+  ctx.fillText("AUDIOSNOB AMP", 10, 13);
+  ctx.fillStyle = isPlaying ? "#38bdf8" : "rgba(125, 211, 252, 0.5)";
+  const statusTxt = isPlaying ? "● STEREO" : "STANDBY";
+  const stW = ctx.measureText(statusTxt).width;
+  ctx.fillText(statusTxt, w - 10 - stW, 13);
 
-  const segCount = 22;
-  const barX = 28;
-  const barW = w - 38;
-  const segW = Math.floor(barW / segCount) - 2;
-  const stepX = Math.floor(barW / segCount);
+  // Thin divider rule
+  ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+  ctx.fillRect(10, 18, w - 20, 1);
 
-  const drawChannel = (y, label, lvl) => {
-    ctx.font = "bold 9px monospace";
-    ctx.fillStyle = "#7dd3fc";
-    ctx.fillText(label, 10, y + 8);
-    const active = Math.round((isPlaying ? lvl : 0) * segCount);
-    for (let i = 0; i < segCount; i++) {
-      const lit = i < active;
-      const isPeak = i >= 18;
-      if (lit) {
-        ctx.fillStyle = isPeak ? "#38bdf8" : "#7dd3fc";
-        ctx.shadowColor = isPeak ? "#0ea5e9" : "#38bdf8";
-        ctx.shadowBlur = 6;
-      } else {
-        ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
-        ctx.shadowBlur = 0;
-      }
-      ctx.fillRect(barX + i * stepX, y, segW, 8);
-    }
-    ctx.shadowBlur = 0;
-  };
+  const track = currentTrackId ? tracks.find((t) => t.id === currentTrackId) : null;
+  const artist = (track?.artist || "AUDIOSNOB").toUpperCase();
+  const title = (track?.title || "SELECT A TRACK").toUpperCase();
+  const marqueeText = track
+    ? `♫  ${artist}  —  ${title}     •     `
+    : "AUDIOSNOB INTEGRATED AMPLIFIER  •  READY     •     ";
 
-  drawChannel(16, "L", levelL);
-  drawChannel(42, "R", levelR);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(8, 22, w - 16, h - 26);
+  ctx.clip();
 
-  // Middle W (8 ohm) scale
-  ctx.font = "7.5px monospace";
-  ctx.fillStyle = "rgba(125, 211, 252, 0.78)";
-  ctx.fillText("W(8Ω)", 4, 34);
-  const marks = ["0.001", "0.01", "0.1", "1", "10", "60"];
-  marks.forEach((m, idx) => {
-    const mx = barX + (idx / (marks.length - 1)) * (barW - 18);
-    ctx.fillText(m, mx, 34);
-  });
+  ctx.font = "bold 13px monospace";
+  const textW = ctx.measureText(marqueeText).width;
+  const speed = 34; // px/sec
+  const offset = ((performance.now() / 1000) * speed) % textW;
+
+  ctx.fillStyle = "#7dd3fc";
+  ctx.shadowColor = "#38bdf8";
+  ctx.shadowBlur = 7;
+  const yPos = 41;
+  ctx.fillText(marqueeText, 10 - offset, yPos);
+  ctx.fillText(marqueeText, 10 - offset + textW, yPos);
+  ctx.restore();
 }
 
 (function initAmpControls() {
