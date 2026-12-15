@@ -1,6 +1,6 @@
-# AudioSnob v1.0.24
+# AudioSnob v1.0.51
 
-*Your Music. Your Standards. Your Attitude.* — A modern, lightweight Windows desktop music player built with **Tauri 2**, **Rust**, **Rodio**, **Lofty**, and **Vite**.
+*Your Music. Your Standards. Your Attitude.* — A modern, offline-first music player for **Windows**, **macOS (Apple Silicon)**, and **Android (`arm64`)** built with **Tauri 2**, **Rust**, **Rodio**, **Lofty**, and **Vite**.
 
 ## Features
 
@@ -12,24 +12,29 @@
   - 5-star track ratings, duplicate track finder, startup-only library backups (up to 10 snapshots), system tray integration, and global media keys
 
 - **10-Band DSP Equalizer & Real-Time Visualizers (EQ)**
-  - Custom Rust **10-band biquad peaking EQ** (`31 Hz` – `16 kHz`, `−12 dB` to `+12 dB`) with 8 studio presets (*Flat, Rock, Hip-Hop, Jazz, Bass Boost, Vocal, Electronic, Classical*)
+  - Custom Rust **10-band biquad peaking EQ** (`31 Hz` – `16 kHz`, `−12 dB` to `+12 dB`) with studio presets (*Flat, Rock, Hip-Hop, Jazz, Bass Boost, Vocal, Electronic, Classical*)
   - Live PCM & stereo L/R audio tap (`get_eq_data`) with `1–10` sensitivity control
-  - 12 distinct theme- & accent-synced visualizers in both the Desktop playback bar and Mini Player drawers:
-    - **Spectrum Analyzer**, **Spectrum**, **Pixel Visualizer**, **Stereo Dual Channel**, **Oscilloscope**, **Mirrored Bars**, **Floating Dots**, **Filled Wave**, **Stereo VU Meters**, **Vertical EQ**, **Sonic Spikes**, and **Dual Horizon**
+  - Hardware-styled VFD / CRT / LED visualizers with graticule grids, scanlines, peak-hold caps, and phosphor bloom — including **Spectrum Analyzer**, **Matrix Rain**, **Stereo VU Meter II** (Fluoroscan `W(8Ω)` power meter), **Stereo VU Meters**, **Stereo Dual Channel**, **Oscilloscope**, **Pixel Visualizer**, **Filled Wave**, **Dual Horizon**, and custom `.js` visualizer plugins
+
+- **4-Unit Vintage Hi-Fi Stereo Rack UX (9 Designs)**
+  - Switchable component-stacking rigs including **Snob-A-Tron 9000**, **Trust Fund Champagne**, **1994 Civic Trunk Rattler**, **Mahogany & Superiority**, **70s Basement Disco**, **Y2K Chrome Deck**, **Vinyl Villain 666**, **Audiophile Lab Coat**, and **Silver-Face Overcompensator**
+  - **Soft Touch Cassette Deck** with spinning C-90 tape spools, scrolling `Artist | Album | Song Title` VFD marquee, mechanical `TAPE` counter (`RST`), `DOLBY NR` / `REM TIME` / `MUTE` LED push-buttons, machined metallic faders, live telemetry (`KBPS` / `KHZ`), and 7 mechanical piano-key controls (including inline `⏏ Eject`)
+  - **Dual Analog VU Meters** with elliptical dB / `%` scales, peak LEDs, and aligned bottom pivot caps
+  - **Integrated Amplifier** with **Mini 5-Band Hardware EQ** (`60Hz · 250Hz · 1kHz · 4kHz · 16kHz`), 3D toggle switches (`POWER`, `LOUDNESS`, `TONE`, `MUTING -20dB`), and rotary `BASS`, `TREBLE`, and `VOLUME` knobs
 
 - **Inline Metadata Editor & Free Online Lookup (ID3v2.3)**
   - Right-click any track → **✎ Edit metadata & cover** to edit Title, Artist, Album, Genre, Year, and front cover art
-  - Built-in free online metadata & cover art lookup via **MusicBrainz**, **Cover Art Archive**, and **iTunes Search API** (no API key required)
+  - Built-in free online metadata & cover art lookup via **MusicBrainz**, **Cover Art Archive**, **iTunes Search API**, and **Discogs**
   - Batch **🌐 Update Missing Tags (ID3v2.3)** scanner in **Settings → Settings**, saving MP3 tags in **ID3v2.3** format
 
 - **Hardware-Style Turntable Mini Player**
   - Always-on-top compact turntable deck (`M` or `▣ Mini`) with recessed OLED readout and machined transport controls
   - Spinning vinyl disc with center album art, animated brushed-aluminum tonearm, clickable deck power button, **green/red** playback LED, and slide-down EQ drawer
 
-- **Windows Integration & Customization**
-  - Two-way **Windows Core Audio system volume sync** (with Settings toggle)
-  - 15 curated themes (including **Monochrome**, **OLED Onyx**, and **Studio Split**), 13 solid accents, and 8 gradient accents
-  - Frameless custom Windows titlebar, turntable app icon, splash intro, and NSIS installer with in-place upgrade support
+- **Cross-Platform Integration & Customization**
+  - **Windows Core Audio** & **macOS (`osascript`)** system volume sync, Finder/Explorer reveal, Sound Settings shortcut, and **Android (`arm64`)** mobile-responsive layout
+  - **25 curated themes** (including **The Matrix**, **Lab Coat Silver**, **Silver Studio**, **Nordic Slate**, **Ebony & Ivory Split**, and **Monochrome**), custom solid & gradient accents, and theme pack import/export
+  - Frameless window with custom titlebar, turntable app icon, spinning vinyl splash intro, and automated GitHub Actions builds for **Windows (`.msi` / portable `.zip`)**, **macOS Apple Silicon (`.dmg`)**, and **Android (`arm64` `.apk`)**
 
 ## Desktop Player, Mini Player & Settings
 
@@ -98,4 +103,5 @@ npm run tauri:build
 
 Build outputs:
 - Executable: `src-tauri/target/release/audiosnob.exe`
-- Windows Installer (`.msi`): `src-tauri/target/release/bundle/msi/AudioSnob_1.0.24_x64_en-US.msi`
+- Windows Installer (`.msi`): `src-tauri/target/release/bundle/msi/AudioSnob_1.0.51_x64_en-US.msi`
+- macOS (Apple Silicon) & Android (`arm64` APK): built automatically via GitHub Actions on `v*` release tags (`.github/workflows/build-macos.yml` & `.github/workflows/build-android.yml`)

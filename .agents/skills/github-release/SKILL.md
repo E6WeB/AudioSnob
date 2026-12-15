@@ -21,13 +21,15 @@ Follow these steps to build and publish a new AudioSnob release to GitHub (`E6We
    ```powershell
    Compress-Archive -Path "F:\GitHub\AudioSnob\src-tauri\target\release\audiosnob.exe" -DestinationPath "F:\GitHub\AudioSnob\src-tauri\target\release\AudioSnob_<version>_portable_x64.zip" -Force
    ```
-2. **Commit & Push to `origin/main`**
+2. **Update `README.md` (and Screenshots if UI Changed)**
+   Review `README.md` and update feature lists, themes, visualizers, supported platforms, and `screenshots/` (plus `public/stereo-*.png` previews if Stereo UX changed) so the GitHub homepage reflects the release.
+3. **Commit & Push to `origin/main`**
    Check `git status -sb`. If there are uncommitted or unpushed changes, commit them and push to `origin main`.
-3. **Create & Publish the GitHub Release**
+4. **Create & Publish the GitHub Release**
    Run `gh release create` with the `v<version>` tag, title `AudioSnob v<version>`, target `main`, release notes summarizing the changes, and upload the `.msi` installer and portable `.zip` (avoiding raw NSIS `.exe` if Defender flags it):
    ```powershell
    & "C:\Program Files\GitHub CLI\gh.exe" release create "v<version>" "F:\GitHub\AudioSnob\src-tauri\target\release\bundle\msi\AudioSnob_<version>_x64_en-US.msi" "F:\GitHub\AudioSnob\src-tauri\target\release\AudioSnob_<version>_portable_x64.zip" --title "AudioSnob v<version>" --target main --notes "<release-notes>"
    ```
-4. **Verify**
+5. **Verify**
    Confirm the command exits with code `0` and returns the published release URL (`https://github.com/E6WeB/AudioSnob/releases/tag/v<version>`).
 
