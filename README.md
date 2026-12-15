@@ -1,4 +1,4 @@
-# AudioSnob v1.0.51
+# AudioSnob v1.0.52
 
 *Your Music. Your Standards. Your Attitude.* — A modern, offline-first music player for **Windows**, **macOS (Apple Silicon)**, and **Android (`arm64`)** built with **Tauri 2**, **Rust**, **Rodio**, **Lofty**, and **Vite**.
 
@@ -33,7 +33,7 @@
 
 - **Cross-Platform Integration & Customization**
   - **Windows Core Audio** & **macOS (`osascript`)** system volume sync, Finder/Explorer reveal, Sound Settings shortcut, and **Android (`arm64`)** mobile-responsive layout
-  - **25 curated themes** (including **The Matrix**, **Lab Coat Silver**, **Silver Studio**, **Nordic Slate**, **Ebony & Ivory Split**, and **Monochrome**), custom solid & gradient accents, and theme pack import/export
+  - **25 curated themes** (including **The Matrix**, **Lab Coat Silver**, **Silver Studio**, **Nordic Slate**, **Ebony & Ivory Split**, and **Monochrome**), custom solid & gradient accents, theme pack import/export, and multi-column Settings with a compact Watched Folders dropdown
   - Frameless window with custom titlebar, turntable app icon, spinning vinyl splash intro, and automated GitHub Actions builds for **Windows (`.msi` / portable `.zip`)**, **macOS Apple Silicon (`.dmg`)**, and **Android (`arm64` `.apk`)**
 
 ## Desktop Player, Mini Player & Settings
@@ -103,5 +103,5 @@ npm run tauri:build
 
 Build outputs:
 - Executable: `src-tauri/target/release/audiosnob.exe`
-- Windows Installer (`.msi`): `src-tauri/target/release/bundle/msi/AudioSnob_1.0.51_x64_en-US.msi`
+- Windows Installer (`.msi`): `src-tauri/target/release/bundle/msi/AudioSnob_1.0.52_x64_en-US.msi`
 - macOS (Apple Silicon) & Android (`arm64` APK): built automatically via GitHub Actions on `v*` release tags (`.github/workflows/build-macos.yml` & `.github/workflows/build-android.yml`)

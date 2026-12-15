@@ -203,47 +203,52 @@
               <p>Stats and highlights for your offline music collection.</p>
               <div class="stats-grid" id="stats-grid"></div>
             </div>
-            <div class="settings-section">
-              <h2>Playlists Breakdown</h2>
-              <p id="stats-playlist-summary">Your custom playlists and song counts.</p>
-              <div class="stats-list" id="stats-playlists"></div>
-            </div>
-            <div class="settings-section">
-              <h2>Audio Formats</h2>
-              <div class="stats-formats" id="stats-formats"></div>
+            <div class="settings-columns">
+              <div class="settings-section">
+                <h2>Playlists Breakdown</h2>
+                <p id="stats-playlist-summary">Your custom playlists and song counts.</p>
+                <div class="stats-list" id="stats-playlists"></div>
+              </div>
+              <div class="settings-section">
+                <h2>Audio Formats</h2>
+                <p>Format distribution across your library.</p>
+                <div class="stats-formats" id="stats-formats"></div>
+              </div>
             </div>
           </div>
 
           <div class="settings-panel" role="tabpanel" data-settings-panel="themes" hidden>
-            <div class="settings-section">
-              <h2>Accent Color</h2>
-              <p>Pick a custom accent color or use your selected theme's default.</p>
-              <div class="accent-controls">
-                <div class="accent-presets" id="accent-presets"></div>
-                <label class="accent-custom-btn" for="accent-picker">
-                  <input type="color" id="accent-picker" value="#ff5a4e" aria-label="Choose custom accent color" />
-                  <span>Custom</span>
-                </label>
-                <button class="secondary-btn" id="accent-reset">Use theme default</button>
+            <div class="settings-columns">
+              <div class="settings-section">
+                <h2>Accent Color</h2>
+                <p>Pick a custom accent color or use your selected theme's default.</p>
+                <div class="accent-controls">
+                  <div class="accent-presets" id="accent-presets"></div>
+                  <label class="accent-custom-btn" for="accent-picker">
+                    <input type="color" id="accent-picker" value="#ff5a4e" aria-label="Choose custom accent color" />
+                    <span>Custom</span>
+                  </label>
+                  <button class="secondary-btn" id="accent-reset">Use theme default</button>
+                </div>
+                <div class="accent-gradients-group">
+                  <div class="accent-sublabel">Gradient Accents</div>
+                  <div class="accent-presets accent-gradients" id="accent-gradients"></div>
+                </div>
               </div>
-              <div class="accent-gradients-group">
-                <div class="accent-sublabel">Gradient Accents</div>
-                <div class="accent-presets accent-gradients" id="accent-gradients"></div>
+              <div class="settings-section">
+                <h2>Theme &amp; Accent Pack</h2>
+                <p>Export your current theme and accent setup as JSON, or import a shared pack.</p>
+                <div class="accent-controls">
+                  <button class="secondary-btn" id="theme-pack-export">Export Pack (.json)</button>
+                  <button class="secondary-btn" id="theme-pack-import">Import Pack (.json)</button>
+                  <input type="file" id="theme-pack-file" accept=".json,application/json" hidden />
+                </div>
               </div>
             </div>
             <div class="settings-section">
               <h2>Themes</h2>
-              <p>Choose a theme for the main player and mini-player.</p>
+              <p>Choose a theme for the main player, mini-player, and stereo rack.</p>
               <div class="theme-grid" id="theme-grid"></div>
-            </div>
-            <div class="settings-section">
-              <h2>Theme &amp; Accent Pack</h2>
-              <p>Export your current theme and accent setup as JSON, or import a shared pack.</p>
-              <div class="accent-controls">
-                <button class="secondary-btn" id="theme-pack-export">Export Pack (.json)</button>
-                <button class="secondary-btn" id="theme-pack-import">Import Pack (.json)</button>
-                <input type="file" id="theme-pack-file" accept=".json,application/json" hidden />
-              </div>
             </div>
           </div>
 
@@ -283,63 +288,66 @@
                 <span id="eq-sensitivity-val" class="volume-pct">5</span>
               </div>
             </div>
-            <div class="settings-section">
-              <h2>10-Band Audio Equalizer</h2>
-              <p>Shape your audio playback in real time (−12 dB to +12 dB) with studio presets.</p>
-              <div class="settings-inline-row">
-                <label class="settings-check-row" style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
-                  <input type="checkbox" id="dsp-eq-toggle" />
-                  <span>Enable 10-Band EQ</span>
+            <div class="settings-columns">
+              <div class="settings-section">
+                <h2>10-Band Audio Equalizer</h2>
+                <p>Shape your audio playback in real time (−12 dB to +12 dB) with studio presets.</p>
+                <div class="settings-inline-row">
+                  <label class="settings-check-row" style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+                    <input type="checkbox" id="dsp-eq-toggle" />
+                    <span>Enable 10-Band EQ</span>
+                  </label>
+                  <select id="dsp-eq-preset" class="settings-select" aria-label="Equalizer preset">
+                    <option value="flat">Flat</option>
+                    <option value="rock">Rock</option>
+                    <option value="hiphop">Hip-Hop</option>
+                    <option value="jazz">Jazz</option>
+                    <option value="bass">Bass Boost</option>
+                    <option value="vocal">Vocal</option>
+                    <option value="electronic">Electronic</option>
+                    <option value="classical">Classical</option>
+                  </select>
+                  <button class="secondary-btn" id="dsp-eq-reset">Reset Flat</button>
+                </div>
+                <div class="dsp-eq-rack" id="dsp-eq-rack"></div>
+              </div>
+              <div class="settings-section">
+                <h2>Custom DSP Effect Chain</h2>
+                <p>Shape stereo imaging and dynamics in real time with Stereo Width and Soft Limiting.</p>
+                <div class="settings-inline-row" style="margin-bottom: 10px;">
+                  <span style="font-size: 13px;">Chain Preset:</span>
+                  <select id="dsp-effect-preset" class="settings-select" aria-label="DSP effect preset">
+                    <option value="clean">Studio Clean</option>
+                    <option value="wide">Wide Soundstage</option>
+                    <option value="warm">Warm &amp; Smooth</option>
+                    <option value="mono">Mono Check</option>
+                  </select>
+                </div>
+                <div class="settings-inline-row">
+                  <span style="font-size: 13px;">Stereo Width:</span>
+                  <input
+                    type="range"
+                    id="dsp-stereo-width"
+                    class="range-slider"
+                    min="0"
+                    max="200"
+                    step="5"
+                    value="100"
+                    style="max-width: 180px;"
+                    aria-label="Stereo width percentage"
+                  />
+                  <span id="dsp-stereo-width-val" class="volume-pct">100%</span>
+                </div>
+                <label class="settings-check-row" style="margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+                  <input type="checkbox" id="dsp-soft-limiter" />
+                  <span>Enable Soft Limiter (Anti-Clip)</span>
                 </label>
-                <select id="dsp-eq-preset" class="settings-select" aria-label="Equalizer preset">
-                  <option value="flat">Flat</option>
-                  <option value="rock">Rock</option>
-                  <option value="hiphop">Hip-Hop</option>
-                  <option value="jazz">Jazz</option>
-                  <option value="bass">Bass Boost</option>
-                  <option value="vocal">Vocal</option>
-                  <option value="electronic">Electronic</option>
-                  <option value="classical">Classical</option>
-                </select>
-                <button class="secondary-btn" id="dsp-eq-reset">Reset Flat</button>
               </div>
-              <div class="dsp-eq-rack" id="dsp-eq-rack"></div>
-            </div>
-            <div class="settings-section">
-              <h2>Custom DSP Effect Chain</h2>
-              <p>Shape stereo imaging and dynamics in real time with Stereo Width and Soft Limiting.</p>
-              <div class="settings-inline-row" style="margin-bottom: 10px;">
-                <span style="font-size: 13px;">Chain Preset:</span>
-                <select id="dsp-effect-preset" class="settings-select" aria-label="DSP effect preset">
-                  <option value="clean">Studio Clean</option>
-                  <option value="wide">Wide Soundstage</option>
-                  <option value="warm">Warm &amp; Smooth</option>
-                  <option value="mono">Mono Check</option>
-                </select>
-              </div>
-              <div class="settings-inline-row">
-                <span style="font-size: 13px;">Stereo Width:</span>
-                <input
-                  type="range"
-                  id="dsp-stereo-width"
-                  class="range-slider"
-                  min="0"
-                  max="200"
-                  step="5"
-                  value="100"
-                  style="max-width: 180px;"
-                  aria-label="Stereo width percentage"
-                />
-                <span id="dsp-stereo-width-val" class="volume-pct">100%</span>
-              </div>
-              <label class="settings-check-row" style="margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
-                <input type="checkbox" id="dsp-soft-limiter" />
-                <span>Enable Soft Limiter (Anti-Clip)</span>
-              </label>
             </div>
           </div>
 
           <div class="settings-panel" role="tabpanel" data-settings-panel="settings" hidden>
+            <div class="settings-columns">
             <div class="settings-section">
               <h2>Audio Output Device</h2>
               <p>Choose which system audio device plays your music (applies on next track).</p>
@@ -386,11 +394,16 @@
               <h2>Watched Music Folders</h2>
               <p>Automatically scan these folders on startup to detect newly added music files.</p>
               <div class="settings-inline-row">
-                <button class="secondary-btn" id="add-watched-folder-btn">＋ Add watched folder</button>
+                <select id="watched-folders-select" class="settings-select" aria-label="Watched music folders">
+                  <option value="">No watched folders added yet</option>
+                </select>
+                <button class="secondary-btn" id="add-watched-folder-btn">＋ Add folder</button>
                 <button class="secondary-btn" id="scan-watched-btn">↻ Scan now</button>
+                <button class="secondary-btn danger-btn" id="remove-watched-folder-btn" disabled>✕ Remove</button>
+              </div>
+              <div style="margin-top: 8px;">
                 <span id="watched-status" class="settings-status"></span>
               </div>
-              <div id="watched-folders-list" class="watched-folders-list"></div>
             </div>
             <div class="settings-section">
               <h2>MP3 Tags &amp; Metadata</h2>
@@ -481,6 +494,7 @@
               <p>Clear your imported tracks, queue, and recents to start a fresh import.</p>
               <button class="secondary-btn danger-btn" id="clear-library">✕ Clear list</button>
             </div>
+            </div>
           </div>
 
           <div class="settings-panel" role="tabpanel" data-settings-panel="help" hidden>
@@ -569,7 +583,7 @@
                 A modern Windows music player for people who have standards. Your music, your library, your rules. No subscriptions. No nonsense.
               </p>
               <div class="about-list">
-                <div class="about-row"><span>Version</span><strong>1.0.51</strong></div>
+                <div class="about-row"><span>Version</span><strong>1.0.52</strong></div>
                 <div class="about-row"><span>Engine</span><strong>Tauri 2 · Rust · Rodio · Lofty</strong></div>
                 <div class="about-row"><span>Supported Formats</span><strong>MP3, FLAC, WAV, AAC, OGG, M4A</strong></div>
                 <div class="about-row"><span>Library Storage</span><strong>Local AppData (library.json)</strong></div>

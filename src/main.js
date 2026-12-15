@@ -4601,33 +4601,43 @@ function saveWatchedFolders() {
 }
 
 function renderWatchedFolders() {
-  const list = $("watched-folders-list");
-  if (!list) return;
-  list.innerHTML = "";
+  const sel = $("watched-folders-select");
+  const remBtn = $("remove-watched-folder-btn");
+  if (!sel) return;
+  const prevIdx = sel.value;
+  sel.innerHTML = "";
   if (!watchedFolders.length) {
-    list.innerHTML = '<span class="backup-empty">No watched folders added yet.</span>';
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "No watched folders added yet";
+    sel.appendChild(opt);
+    sel.disabled = true;
+    if (remBtn) remBtn.disabled = true;
     return;
   }
+  sel.disabled = false;
+  if (remBtn) remBtn.disabled = false;
   watchedFolders.forEach((folder, idx) => {
-    const row = document.createElement("div");
-    row.className = "watched-folder-row";
-    const span = document.createElement("span");
-    span.className = "watched-folder-path";
-    span.textContent = folder;
-    span.title = folder;
-    const rem = document.createElement("button");
-    rem.className = "secondary-btn danger-btn";
-    rem.textContent = "✕";
-    rem.title = "Stop watching folder";
-    rem.addEventListener("click", () => {
-      watchedFolders.splice(idx, 1);
-      saveWatchedFolders();
-      renderWatchedFolders();
-    });
-    row.append(span, rem);
-    list.appendChild(row);
+    const opt = document.createElement("option");
+    opt.value = String(idx);
+    opt.textContent = folder;
+    opt.title = folder;
+    sel.appendChild(opt);
   });
+  if (prevIdx !== "" && Number(prevIdx) < watchedFolders.length) {
+    sel.value = prevIdx;
+  }
 }
+
+$("remove-watched-folder-btn")?.addEventListener("click", () => {
+  const sel = $("watched-folders-select");
+  if (!sel || sel.value === "") return;
+  const idx = Number(sel.value);
+  if (!Number.isFinite(idx) || idx < 0 || idx >= watchedFolders.length) return;
+  watchedFolders.splice(idx, 1);
+  saveWatchedFolders();
+  renderWatchedFolders();
+});
 
 async function scanWatchedFolders(silent = false) {
   if (!watchedFolders.length) return;

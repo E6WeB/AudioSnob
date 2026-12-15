@@ -204,7 +204,8 @@
 }
 
 :root[data-theme="studio-split"] .theme-card,
-:root[data-theme="studio-split"] .help-card {
+:root[data-theme="studio-split"] .help-card,
+:root[data-theme="studio-split"] .settings-columns > .settings-section {
   color: #FAF7F2;
   border-color: #4B4E53;
 }
@@ -212,7 +213,9 @@
 :root[data-theme="studio-split"] .theme-card .theme-card-tag,
 :root[data-theme="studio-split"] .theme-card .eq-style-desc,
 :root[data-theme="studio-split"] .help-card p,
-:root[data-theme="studio-split"] .help-card .help-steps {
+:root[data-theme="studio-split"] .help-card .help-steps,
+:root[data-theme="studio-split"] .settings-columns > .settings-section p,
+:root[data-theme="studio-split"] .settings-columns > .settings-section .settings-status {
   color: #D5D8DC;
 }
 
@@ -2048,6 +2051,21 @@ body.sidebar-collapsed .sidebar {
 
 .about-row strong {
   font-weight: 600;
+}
+
+.settings-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.settings-columns > .settings-section {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--bg-now);
+  border: 1px solid var(--border-subtle);
+  min-width: 0;
 }
 
 .settings-section h2 {
